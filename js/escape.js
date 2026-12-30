@@ -1,6 +1,6 @@
-import {seamNumber,identifyCaller} from './deductions.js'
-import {cases,range} from './cases.js'
-import {pigments,rooms,solutions,arrangements,readPainting,decorCounts} from './toiles.js'
+import {seamNumber,identifyCaller} from './deductions.js?v=19'
+import {cases,range} from './cases.js?v=19'
+import {pigments,rooms,solutions,arrangements,readPainting,decorCounts} from './toiles.js?v=19'
 // Les lettres sont des identifiants de calques, indépendants de l’ordre des pistes.
 export const tracks='abcefghi'
 export const studioStep=9

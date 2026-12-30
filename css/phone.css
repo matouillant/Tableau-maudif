@@ -12,21 +12,33 @@
 .phoneOptions .on svg{color:white}
 dialog:has(.phoneZoom){max-height:90dvh;padding:14px 16px 18px}
 dialog:has(.phoneZoom) h3{font-size:1.15rem}
+/* Agrandir les outils indépendamment du SVG pour préserver les coordonnées de peinture. */
+:root{--ui-scale:1}
+#app.phone :is(.phoneTop,.phonePots,.phoneDock,aside){zoom:var(--ui-scale)}
+@media(orientation:portrait) and (min-width:500px){
+ body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ dialog:not(#exposition){
+  zoom:var(--ui-scale);width:min(520px,100%);max-width:100%;
+  max-height:calc(86dvh / var(--ui-scale));padding-inline:14px
+ }
+ dialog .miniature{height:calc(30dvh / var(--ui-scale))}
+ dialog .art{max-height:calc(38dvh / var(--ui-scale))}
+}
 /* Le dessin et les commandes restent fixes. Seul le carnet défile. */
 #app.phone{--safe:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:var(--safe);width:100%;overflow:hidden;--paper:#fff9ed;--green:#24584e;background:var(--paper)}
 #app.phone>header,#app.phone .easel>.tools{display:none}
 #app.phone main{
  width:100%;height:100%;max-width:none;display:grid;gap:0;align-items:stretch;
  grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "art" "pots" "notes" "dock";
- grid-template-rows:52px min(var(--drawing),60dvh,calc(var(--safe) - 314px)) auto minmax(0,1fr) 60px
+ grid-template-rows:calc(52px * var(--ui-scale)) min(var(--drawing),60dvh,calc(var(--safe) - var(--reserve,314px) * var(--ui-scale))) auto minmax(0,1fr) calc(60px * var(--ui-scale))
 }
-#app.phone[data-scene=room] main{grid-template-rows:52px min(130vw,68dvh,calc(var(--safe) - 270px)) 0 minmax(0,1fr) 60px}
-#app.phone.reading main{grid-template-rows:52px 22dvh auto minmax(0,1fr) 60px}
+#app.phone[data-scene=room] main{grid-template-rows:calc(52px * var(--ui-scale)) min(130vw,68dvh,calc(var(--safe) - 270px * var(--ui-scale))) 0 minmax(0,1fr) calc(60px * var(--ui-scale))}
+#app.phone.reading main{grid-template-rows:calc(52px * var(--ui-scale)) 22dvh auto minmax(0,1fr) calc(60px * var(--ui-scale))}
 .phoneTop{grid-area:head;gap:4px;padding:0 6px;background:#fff9ed;border-bottom:1px solid #dcb987}
 .phoneTop .phoneHome{padding:0}
 .phoneHome .logo{width:37px;height:37px}
 .phoneTop button{padding:0;flex:none}
-.phoneTop h2{flex:1;min-width:0;font:700 clamp(1.05rem,4.6vw,1.43rem)/1.07 Fraunces,serif;color:var(--accent);letter-spacing:-.03em}
+.phoneTop h2{flex:1;min-width:0;font:700 clamp(1.05rem,calc(4.6vw / var(--ui-scale)),1.43rem)/1.07 Fraunces,serif;color:var(--accent);letter-spacing:-.03em}
 .phoneTop .icon{width:24px;height:24px}
 .phoneTop .hintButton .icon{width:19px}
 #app.phone .easel{grid-area:art;display:flex;justify-content:center;align-items:center;padding:0;width:100%;height:100%;min-height:0;min-width:0;background:linear-gradient(115deg,#814934,#502c24);overflow:hidden}
@@ -113,7 +125,7 @@ dialog:has(.phoneZoom) h3{font-size:1.15rem}
 #app.phone #panel .paintNote{font-weight:bold}
 #app.phone #panel .altPaint{scroll-margin-block-start:5px}
 @media(orientation:portrait){
- #app.phone:not(.reading):is([data-scene=decor],[data-scene=paint9]) main{grid-template-rows:52px min(130vw,calc(var(--safe) - 250px)) auto minmax(0,1fr) 60px}
+ #app.phone:not(.reading):is([data-scene=decor],[data-scene=paint9]) main{grid-template-rows:calc(52px * var(--ui-scale)) min(130vw,calc(var(--safe) - 250px * var(--ui-scale))) auto minmax(0,1fr) calc(60px * var(--ui-scale))}
  #app.phone:not(.reading):is([data-scene=decor],[data-scene=paint9]) #panel>.switch{order:-1}
  #app.phone:not(.reading)[data-scene=paint9] #panel>.controls{order:-1}
  #app.phone.reading main .easel .frame{max-width:29dvh}
@@ -126,7 +138,7 @@ dialog:has(.phoneZoom) h3{font-size:1.15rem}
  .phoneDock{padding-block:3px}
 }
 /* Le rouleau du coloriage libre se déplie pour comparer les 18 teintes. */
-#app.phone.reading .studioBand{max-height:min(37dvh,230px);overflow-y:auto;align-items:flex-start}
+#app.phone.reading .studioBand{max-height:min(calc(37dvh / var(--ui-scale)),230px);overflow-y:auto;align-items:flex-start}
 #app.phone.reading .studioBand>*{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;row-gap:5px}
 #app.phone.reading .studioBand button{min-width:0;min-height:60px;font-size:.81rem;padding:2px 0}
 #app.phone.reading .studioBand .sw{height:30px;width:30px}
@@ -135,4 +147,42 @@ dialog:has(.phoneZoom) h3{font-size:1.15rem}
 @media(max-height:500px) and (orientation:landscape){
  #app.phone.reading main:has(.studioBand){grid-template-rows:48px minmax(0,1fr) min(46dvh,220px) 54px}
  #app.phone.reading .studioBand{max-height:none}
+}
+/* Le mode Consignes déplie les deux exemples, également disponibles via le lien. */
+#app.phone:not(.reading)[data-scene=patch] #panel .explain .desktopRules{display:none}
+#app.phone[data-scene=patch] #panel .explain .text{min-height:44px}
+@media(min-width:541px) and (max-aspect-ratio:4/5){
+ .splash>.gameTools,.splash .edition,.levelHall .folio{zoom:var(--ui-scale)}
+ .splash,.levelHall{--edge:12px}
+ .gameTools{--tool:45px;gap:9px}
+ .playerSlot select{font-size:16px}
+ .levelHall .galleryHead{margin:17px 0}
+ .galleryHead h2{width:100%;order:3;text-align:center;margin:10px auto 0;font-size:1.55rem}
+ .folio{max-width:510px}
+ .folio footer{align-items:flex-start;flex-direction:column}
+ .shelf{grid-template-columns:1fr;gap:12px}
+ .plate{flex-direction:row;border-radius:13px}
+ .sketch{width:31%;aspect-ratio:auto}
+ .cardBody{padding:12px}.cardBody strong{min-height:0;margin:6px 0;font-size:1.16rem}
+ .rank{font-size:.78rem}.ticks{margin:9px 0 4px}.pos{font-size:.68rem}
+ .sum,.sum b{font-size:.8rem}
+ .galleryHead .icon{display:none}
+}
+#app.phone[data-scene=patch] #panel .explain:has([data-a=strokeMode]){
+ display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center
+}
+#app.phone .explain :is(.prompt,.desktopRules){grid-column:1/-1}
+#app.phone .explain button{font-size:.92rem;line-height:1.15;padding:5px 2px;min-height:44px;margin:0}
+#app.phone:not(.reading) #panel.hub:has(.trails){gap:5px;padding-block:6px}
+#app.phone:not(.reading) #panel.hub .trails .trail{min-height:54px;padding:2px}
+#app.phone:not(.reading) #panel.hub .trails .trail .pic{height:28px}
+/* Le dégradé signale la suite du carnet, sans empiéter sur la barre fixe. */
+@media(orientation:portrait){
+ #app.phone:not(.reading) #panel{
+  padding-bottom:24px;
+  mask-image:linear-gradient(black calc(100% - 14px),transparent)
+ }
+}
+@media(min-width:365px) and (min-height:651px) and (orientation:portrait){
+ #app.phone[data-scene=patch]:not(.simulation){--reserve:299px}
 }

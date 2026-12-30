@@ -1,13 +1,13 @@
-import {cases,range,scene,locate} from './cases.js'
-import {pigments,rooms} from './toiles.js'
-import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js'
-import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js'
-import {startScreen,titleTools} from './title.js'
-import {litSigns,braceletInks,panelNumber,knots} from './deductions.js'
-import {prizeAt,crownReady} from './prizes.js'
-import {pack,unpack} from './saves.js'
-import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js'
-import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js'
+import {cases,range,scene,locate} from './cases.js?v=19'
+import {pigments,rooms} from './toiles.js?v=19'
+import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js?v=19'
+import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js?v=19'
+import {startScreen,titleTools} from './title.js?v=19'
+import {litSigns,braceletInks,panelNumber,knots} from './deductions.js?v=19'
+import {prizeAt,crownReady} from './prizes.js?v=19'
+import {pack,unpack} from './saves.js?v=19'
+import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js?v=19'
+import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js?v=19'
 export function launch(catalogue,booksArt){
 // plans
 
@@ -1054,7 +1054,15 @@ function finishingTouches(){
 // phone
 // Géométrie du dessin utile dans les coordonnées des cinq SVG (1000 × 1300).
 // Les rectangles incluent les nombres, repères et projections propres à la piste.
-const phoneMedia=matchMedia('(max-width:820px), (max-width:1050px) and (max-height:550px)')
+// Certains navigateurs mobiles annoncent une largeur de bureau (souvent 980 px).
+// Utiliser aussi les proportions de la fenêtre, même si le pointeur annonce une souris.
+const phoneMedia=matchMedia('(max-width:820px), (max-width:1050px) and (max-height:550px), (max-aspect-ratio:4/5), (orientation:portrait) and (any-pointer:coarse)')
+function sizePhoneTools(){
+ const scale=phoneMedia.matches&&innerHeight>=innerWidth&&CSS.supports('zoom','2')
+  ?Math.max(1,Math.min(innerWidth/400,innerHeight/730)):1
+ document.documentElement.style.setProperty('--ui-scale',String(scale))
+}
+sizePhoneTools()
 const earlyViews                         = {
  lamp:[0,325,338,452],patch:[252,635,447,445],books:[430,312,570,280],
  portraits:[330,12,670,350],chest:[669,558,331,362],
@@ -1079,6 +1087,7 @@ function framePhone(){
  camera({x:x+w/2,y:y+h/2,z:1000/Math.max(w,h*ratio)})
 }
 function resizePhone(){
+ sizePhoneTools()
  if(home)return
  const enabled=phoneMedia.matches&&!full
  if(enabled!==app.classList.contains('phone')){
@@ -1193,6 +1202,14 @@ function layoutPhone(panel            ){
   if(el)parent.append(el)
   return el
  }
+ const guide=panel.querySelector('.explain')
+ if(guide){
+  const stroke=take(guide,'[data-a=strokeMode]')
+  if(stroke){
+   stroke.setAttribute('aria-pressed',String(toolMode==='line'))
+   stroke.textContent=toolMode==='line'?'Désactiver le trait':'Peindre en glissant'
+  }
+ }
  if(room){
   dock.innerHTML+=ib('book','book','Carnet')
   const color=take(dock,':scope > [data-a="studio"],:scope > [data-a="byNumber"],:scope > [data-a="path:9"]')
@@ -1232,7 +1249,7 @@ function layoutPhone(panel            ){
   const active=band.querySelector             ('.chosen,.sel,.lit')
   if(active&&band.scrollWidth>band.clientWidth){
    const b=active.getBoundingClientRect(),r=band.getBoundingClientRect()
-   if(b.left<r.left||b.right>r.right)band.scrollLeft+=b.left-r.left-(r.width-b.width)/2
+   if(b.left<r.left||b.right>r.right)band.scrollLeft+=(b.left-r.left-(r.width-b.width)/2)*band.offsetWidth/r.width
   }
  }
  const box=phoneTarget()
