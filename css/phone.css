@@ -186,3 +186,79 @@ dialog:has(.phoneZoom) h3{font-size:1.15rem}
 @media(min-width:365px) and (min-height:651px) and (orientation:portrait){
  #app.phone[data-scene=patch]:not(.simulation){--reserve:299px}
 }
+/* Pendant une énigme, le dessin et tous les indices tiennent ensemble à l’écran.
+   fitPhone mesure les indices, choisit la densité du texte et fixe --fit. */
+@media(orientation:portrait){
+ #app.phone.fitted:not(.reading) main{grid-template-rows:calc(52px * var(--ui-scale)) var(--fit) auto minmax(0,1fr) calc(60px * var(--ui-scale))}
+ #app.phone.fitted:not(.reading) #panel{padding:8px 10px 14px;gap:7px;align-content:start}
+}
+@media(max-height:650px) and (orientation:portrait){
+ #app.phone.fitted:not(.reading) main{grid-template-rows:48px var(--fit) auto minmax(0,1fr) 54px}
+}
+#panel .extras{display:grid;gap:9px;padding-top:9px;border-top:1px dashed #d4ae7c}
+#app.phone #panel .extras .desk{order:0}
+/* Chaque témoignage est aussi le pot de son personnage. */
+#app.phone #panel .stains{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#app.phone #panel .stains button{position:relative;align-items:flex-start;gap:7px;padding:6px 7px;line-height:1.2;min-height:52px}
+#app.phone #panel .stains span{min-width:0}
+#app.phone #panel .stains span b{padding-right:20px}
+#app.phone #panel .stains button>b{position:absolute;top:6px;right:8px}
+#app.phone #panel .stains .hue{flex:none;width:28px;min-width:28px;height:28px}
+#app.phone #panel .stains .lit{background:#24584e;color:#fff;border-color:#153e37}
+#app.phone #panel .stains .lit span b{color:#ffe3a6}
+#app.phone.cards #panel .stains button:last-child:nth-child(odd){grid-column:1/-1}
+/* Même information, moins de hauteur. */
+#app.phone.fitted #panel .swatchRows{padding:6px 4px;gap:4px}
+#app.phone.fitted #panel .spectrum{width:min(100%,250px)}
+#app.phone.fitted #panel .spectrum button{min-height:34px}
+#app.phone.fitted #panel .explain{margin:0}
+#app.phone.fitted #panel :is(.sources,.entryTip){padding:6px 8px;margin:0}
+#app.phone.fitted #panel .proofBook{padding:6px 10px}
+/* Paliers de densité. Le mode Consignes garde toujours le grand texte. */
+#app.phone.fitted:not(.reading):not([data-density="0"]) #panel :is(p,.prompt,.paintRules li,.rules,.rules>div,.stains button){font-size:.94rem;line-height:1.25}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) #panel{gap:5px;padding-top:6px}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) #panel :is(p,.prompt,.paintRules li,.rules,.rules>div,.stains button){font-size:.875rem;line-height:1.2}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) #panel .paintRules{gap:2px;padding-left:18px}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) #panel .stains button{padding:4px 6px}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) #panel .lab{gap:5px}
+#app.phone #panel .stains span{font-weight:400}
+#app.phone.fitted #panel .lab>strong:first-child{display:none}
+#app.phone.fitted #panel .chips:has(>button:nth-child(5)){flex-wrap:nowrap}
+#app.phone.fitted #panel .chips:has(>button:nth-child(5)) button{flex:1;min-width:0;flex-direction:column;gap:1px;padding:3px 0;font-size:.875rem}
+/* Deux rangées de trois teintes : les teintes opposées sont l’une sous l’autre. */
+#app.phone.fitted #panel .pigWheel{width:100%;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:5px 4px;padding:6px 8px;background:#f6ead7;border-radius:9px}
+#app.phone.fitted #panel .pigWheel>*{grid-area:auto;transform:none;margin:0;padding:0;background:none;flex-wrap:nowrap}
+#app.phone.fitted #panel .pigWheel span:after{content:'→';color:#8a6a4c}
+#app.phone.fitted #panel .pigWheel>:nth-child(2){grid-area:1/1}
+#app.phone.fitted #panel .pigWheel>:nth-child(3){grid-area:1/2}
+#app.phone.fitted #panel .pigWheel>:nth-child(6){grid-area:1/3}
+#app.phone.fitted #panel .pigWheel>:nth-child(7){grid-area:2/1}
+#app.phone.fitted #panel .pigWheel>:nth-child(4){grid-area:2/2}
+#app.phone.fitted #panel .pigWheel>:nth-child(1){grid-area:2/3}
+#app.phone.fitted #panel .pigWheel>b{grid-area:1/4/3/5}
+#app.phone.fitted #panel .suspects{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+#app.phone.fitted #panel .suspects>:is(b,small){grid-column:1/-1}
+#app.phone.fitted #panel .suspects button{flex-direction:column;align-items:flex-start;gap:2px;padding:4px 2px;min-height:44px;font-size:.875rem}
+#app.phone.fitted #panel .pairs{grid-template-columns:repeat(3,minmax(0,1fr));display:grid;gap:5px}
+#app.phone.fitted #panel .pairs>div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:5px 2px}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) .phonePots>button{min-height:50px;padding:1px}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) .phonePots>button .sw{width:28px;height:28px}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) .phonePots{padding-block:2px}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) #panel .swatchRows>div{gap:2px}
+#app.phone.fitted #panel .pairs{padding:6px}
+#app.phone.fitted #panel .pairs>div{align-content:flex-start;gap:4px 3px;padding:3px 0}
+#app.phone.fitted #panel .pairs>div:before{content:'';order:1;flex-basis:100%}
+#app.phone.fitted #panel .pairs b{order:2;min-width:33px;margin:0;padding:3px}
+#app.phone.fitted #panel .proofBook:not([open]){padding-block:3px}
+#app.phone.fitted #panel .suspects{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px}
+#app.phone.fitted #panel .suspects>b{grid-column:1/3}
+#app.phone.fitted #panel .suspects>small{grid-column:3;align-self:center;white-space:nowrap;justify-self:end}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) #panel .swatchRows{padding:3px 4px;gap:1px;font-size:.84rem}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) #panel .labRow{padding-block:2px}
+#app.phone.fitted:not(.reading):is([data-density="2"],[data-density="3"]) #panel .sketchLog{padding-block:3px;gap:3px 7px}
+#app.phone.fitted:not(.reading)[data-density="3"] #panel :is(p,.prompt,.paintRules li,.rules,.rules>div,.stains button){font-size:.82rem;line-height:1.16}
+#app.phone.fitted:not(.reading)[data-density="3"] #panel{gap:4px;padding-top:4px}
+#app.phone.fitted:not(.reading)[data-density="3"] #panel .suspects{gap:0 6px}
+#app.phone.fitted:not(.reading)[data-density="3"] #panel .suspects button{min-height:40px;padding:1px 2px;gap:0;font-size:.82rem}
+#app.phone.fitted:not(.reading)[data-density="3"] #panel :is(.sources,.sketchLog,.swatchRows){font-size:.8rem}
+#app.phone.fitted:not(.reading)[data-density="3"] #panel .spectrum{width:min(100%,220px)}

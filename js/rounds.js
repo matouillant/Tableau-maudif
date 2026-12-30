@@ -1,4 +1,4 @@
-import {check,commit,derived,attempt} from './engine.js?v=19'
+import {check,commit,derived,attempt} from './engine.js?v=20'
                                            
 // Les index des preuves sont stables dans les codes TM4. Seuls les objectifs
 // qui nécessitent une validation du joueur sont des étapes.
