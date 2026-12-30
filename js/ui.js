@@ -503,14 +503,10 @@ function lampRays(){
  const rays=litSigns(l.orderMarks,a.colors)
  return '<div class="sources">'+join([1,2,3,4],n=>'<span>'+bubble(n)+n+' · '+(rays.filter(r=>r.n===n).map(r=>r.mark).join(' + ')||'—')+'</span>')+'</div>'
 }
-function bookmark(){
- const fragments=range(9).filter(i=>a.colors['L'+(i+1)]===3)
- return '<div class="entryTip">Signet · '+fragments.map((k,i)=>'Livre '+(k+1)+' '+(['╶','─','➜'][i]||'·')).join('　')+(has('letters')?'<br>Lis les rayons de gauche à droite, du plus petit pot au plus grand.':'')+'</div>'
-}
 function salonFinal(){
  const missing=salonMissing(a)
  if(missing.length)return '<div class="need"><b>Indices à réunir</b>'+join(missing,id=>trail(step(id).object,true))+'</div>'
- return '<section class="vault"><b>1 · Les encoches</b>'+lampRays()+bookmark()+
+ return '<section class="vault"><b>1 · Les encoches</b>'+lampRays()+'<p>Lis les symboles du pot 1 au pot 4 pour connaître l’ordre des encoches.</p>'+
  btn('quilt','Revoir les gravures Fraise','secondary')+
  (has('code')?'Coffre ouvert · '+a.digits.join(''):'<p>Compte les gravures Fraise de chaque motif. Choisis un pot numéroté et peins sa valeur sur chaque encoche.</p><div class="chips">'+join([1,2,3,4,5],x=>btn('countPot:'+x,swatch(x)+x,toolMode==='count'+x?'on':''))+'</div><div class="chips">'+join(a.digits,(x,i)=>btn('notch:'+i,'Encoche '+(i+1)+' · '+(x||'–'),pickZone==='notch'+i?'on':''))+'</div>')+
  '<b>2 · Le sceau</b><p>'+l.report+'</p><p>Panneau commun · '+panelNumber(l,a)+'</p>'+evidence(false)+
@@ -518,7 +514,6 @@ function salonFinal(){
 }
 function liveClues(s     ){
  if(s.id==='lamp')return lampRays()
- if(s.id==='books')return bookmark()
  if(s.id==='pins')return '<div class="sources">'+join(l.names,(name,i)=>{
   const v=a.colors['D'+(i+1)]
   return '<span>'+bubble(v)+name+' · '+(v?'place '+(l.seats.indexOf(v)+1):'—')+'</span>'
@@ -572,10 +567,9 @@ function earlyDrawing(s      ){
    out+=join([1,2,3,4],n=>dotInk(33+61*n,363,n,22,rays.filter(x=>x.n===n).map(x=>signRune['ABC'.indexOf(x.key)]).join('')||'·'))
   }
   if(id==='books'||has('books')&&!isDecor()){
-   let b=0
    for(let i=1;i<=9;i++){
     const z=zone('L'+i)
-    if(a.colors[z.id]===3)out+='<rect x="'+(z.x-20)+'" y="426" width="40" height="52" stroke="none" fill="'+dryInk(3)+'"/>'+textMark(z.x,451,['╶','─','➜'][b++]||'·',29)
+    if(a.colors[z.id]===3)out+='<rect x="'+(z.x-20)+'" y="426" width="40" height="52" stroke="none" fill="'+dryInk(3)+'"/>'
    }
   }
   if(id==='pins')out+=join(l.names,(_,i)=>{
@@ -1740,7 +1734,7 @@ function shelfGrid(){
 }
 function chestClues(){
  const lines=[
- ['letters','books','Les livres',has('letters')?'Le signet désigne le '+derived(l,a).word.toLowerCase()+'.':has('books')?'Lis les six lettres pour identifier le meuble.':'Colorie les collections pour révéler le mot.'],
+ ['letters','books','Les livres',has('letters')?'Les lettres désignent le '+derived(l,a).word.toLowerCase()+'.':has('books')?'Lis les six lettres pour identifier le meuble.':'Colorie les collections pour révéler le mot.'],
  ['symbol','patch','La mosaïque',has('symbol')?'Compte chaque symbole sur les cases Fraise uniquement.':has('patch')?'Identifie la silhouette pour soulever le rabat.':'Peins la grille pour soulever le rabat.'],
  ['lamp','lamp','La lampe',has('lamp')?'Projections · '+litSigns(l.orderMarks,a.colors).map(x=>x.mark).join(' · '):'Résous la lampe pour connaître l’ordre des symboles.']]
  return '<div class="clueStack">'+join(lines,([id,group,title,detail])=>btn(id==='symbol'&&has('symbol')?'quilt':'open:'+group,pic(group)+'<span><b>'+title+'</b> · '+(has(id)?'✓':'À faire')+'<br>'+detail+'</span>'+icon(has(id)?'zoom':'back'),has(id)?'ready':''))+'</div>'
@@ -1769,7 +1763,7 @@ function reveal(id       ){
   return t+'<div class="inscription">'+zone(k).label+' · '+pal(a.colors[k]).name+'</div>'
  }
  if(id==='lamp')return t+lampRays()
- if(id==='letters')return t+bookmark()+'<div class="word">'+derived(l,a).word+'</div>'
+ if(id==='letters')return t+'<div class="word">'+derived(l,a).word+'</div>'
  if(id==='seats')return t+evidence(false)
  if(id==='code')return t+evidence()
  return t
