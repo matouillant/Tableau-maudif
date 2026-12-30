@@ -1,4 +1,4 @@
-import {launch} from './ui.js?v=20'
+import {launch} from './ui.js?v=21'
 
 async function resource(name) {
  const response=await fetch('./niveaux/'+name)

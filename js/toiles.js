@@ -1,4 +1,4 @@
-import {range} from './cases.js?v=20'
+import {range} from './cases.js?v=21'
 export const pigments=[1,2,3,4,5,8,7]
 const sums=(v         ,n       )=>v.reduce((a,t,i)=>a+(t===n?i+1:0),0)
 // Les positions sont données de gauche à droite, à partir de 1.
@@ -11,17 +11,17 @@ export const rooms       =[
  'La rampe comptait deux feux Miel, deux Ciel et un Sauge. Peins les cinq lampes au bord de la scène.',
  'Chaque masque était éclairé par la lampe de même lettre. Seul le coupable était sous la même couleur de lumière que Victor. Reconstitue le dernier accord.'],
  clues:[[
- ['Juste à droite du masque de Victor.',p=>p[0]===p[4]+1],
- ['Juste à droite de celui de Dario.',p=>p[1]===p[3]+1],
- ['À une extrémité de la rangée.',p=>[1,5].includes(p[2])],
- ['À droite de celui d’Alba.',p=>p[3]>p[0]],
+ ['Juste à côté du masque de Victor.',p=>Math.abs(p[0]-p[4])===1],
+ ['Juste à côté de celui de Dario.',p=>Math.abs(p[1]-p[3])===1],
+ ['À droite de celui de Basile.',p=>p[2]>p[1]],
+ ['Juste à côté de celui d’Alba.',p=>Math.abs(p[3]-p[0])===1],
  ['En position impaire (A, C ou E).',p=>p[4]%2===1]
  ],[
  ['Les lampes A et D sont de la même couleur.',p=>p[0]===p[3]],
  ['La lampe C n’est pas Ciel.',p=>p[2]!==2],
  ['La lampe A n’est pas Ciel.',p=>p[0]!==2]
  ]],inks:[4,4,2,2,3],
- tips:['Il faut placer Alba, puis Dario et Basile à droite de Victor. Combien de places lui reste-t-il ?','Le feu Sauge est unique. Il ne peut donc pas éclairer le duo A et D.','Cherche le masque de Victor. Compare la lampe de même lettre aux quatre autres.'],
+ tips:['Victor, Alba, Dario et Basile forment une chaîne de quatre masques voisins. Où reste-t-il une place pour Cléo ?','Le feu Sauge est unique. Il ne peut donc pas éclairer le duo A et D.','Cherche le masque de Victor. Compare la lampe de même lettre aux quatre autres.'],
  final:['I · Couvercle — lumière de Victor','II · Caisse — couleur du coupable','III · Banquette — couleur de Victor'],
  end:'Basile et Victor étaient les seuls sous les feux Miel. La trace de maquillage sur les touches confirme que le pianiste était auprès de Victor.'},
  {names:['Les vases','La verrière','La toile volée'],focus:[[500,930,1.02],[500,225,1.32],[500,590,2.4]],marks:['Étoile','Lune','Cœur','Losange','Fleur','Goutte'],parts:['Ciel','Montagne','Rivière','Soleil'],

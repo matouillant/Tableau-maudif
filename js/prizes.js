@@ -1,5 +1,5 @@
-import {freeIds} from './escape.js?v=20'
-import {isLens} from './engine.js?v=20'
+import {freeIds} from './escape.js?v=21'
+import {isLens} from './engine.js?v=21'
 // Les sceaux appartiennent à la partie courante. Une reprise TM4 suffit à les reconstruire.
 export function prizeAt(index       ,g    ,levels      ){
  const early=index<2
