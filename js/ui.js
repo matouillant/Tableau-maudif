@@ -1,13 +1,13 @@
-import {cases,range,scene,locate} from './cases.js?v=19'
-import {pigments,rooms} from './toiles.js?v=19'
-import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js?v=19'
-import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js?v=19'
-import {startScreen,titleTools} from './title.js?v=19'
-import {litSigns,braceletInks,panelNumber,knots} from './deductions.js?v=19'
-import {prizeAt,crownReady} from './prizes.js?v=19'
-import {pack,unpack} from './saves.js?v=19'
-import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js?v=19'
-import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js?v=19'
+import {cases,range,scene,locate} from './cases.js?v=20'
+import {pigments,rooms} from './toiles.js?v=20'
+import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js?v=20'
+import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js?v=20'
+import {startScreen,titleTools} from './title.js?v=20'
+import {litSigns,braceletInks,panelNumber,knots} from './deductions.js?v=20'
+import {prizeAt,crownReady} from './prizes.js?v=20'
+import {pack,unpack} from './saves.js?v=20'
+import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js?v=20'
+import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js?v=20'
 export function launch(catalogue,booksArt){
 // plans
 
@@ -503,14 +503,10 @@ function lampRays(){
  const rays=litSigns(l.orderMarks,a.colors)
  return '<div class="sources">'+join([1,2,3,4],n=>'<span>'+bubble(n)+n+' · '+(rays.filter(r=>r.n===n).map(r=>r.mark).join(' + ')||'—')+'</span>')+'</div>'
 }
-function bookmark(){
- const fragments=range(9).filter(i=>a.colors['L'+(i+1)]===3)
- return '<div class="entryTip">Signet · '+fragments.map((k,i)=>'Livre '+(k+1)+' '+(['╶','─','➜'][i]||'·')).join('　')+(has('letters')?'<br>Lis les rayons de gauche à droite, du plus petit pot au plus grand.':'')+'</div>'
-}
 function salonFinal(){
  const missing=salonMissing(a)
  if(missing.length)return '<div class="need"><b>Indices à réunir</b>'+join(missing,id=>trail(step(id).object,true))+'</div>'
- return '<section class="vault"><b>1 · Les encoches</b>'+lampRays()+bookmark()+
+ return '<section class="vault"><b>1 · Les encoches</b>'+lampRays()+'<p>Lis les symboles du pot 1 au pot 4 pour connaître l’ordre des encoches.</p>'+
  btn('quilt','Revoir les gravures Fraise','secondary')+
  (has('code')?'Coffre ouvert · '+a.digits.join(''):'<p>Compte les gravures Fraise de chaque motif. Choisis un pot numéroté et peins sa valeur sur chaque encoche.</p><div class="chips">'+join([1,2,3,4,5],x=>btn('countPot:'+x,swatch(x)+x,toolMode==='count'+x?'on':''))+'</div><div class="chips">'+join(a.digits,(x,i)=>btn('notch:'+i,'Encoche '+(i+1)+' · '+(x||'–'),pickZone==='notch'+i?'on':''))+'</div>')+
  '<b>2 · Le sceau</b><p>'+l.report+'</p><p>Panneau commun · '+panelNumber(l,a)+'</p>'+evidence(false)+
@@ -518,7 +514,6 @@ function salonFinal(){
 }
 function liveClues(s     ){
  if(s.id==='lamp')return lampRays()
- if(s.id==='books')return bookmark()
  if(s.id==='pins')return '<div class="sources">'+join(l.names,(name,i)=>{
   const v=a.colors['D'+(i+1)]
   return '<span>'+bubble(v)+name+' · '+(v?'place '+(l.seats.indexOf(v)+1):'—')+'</span>'
@@ -572,10 +567,9 @@ function earlyDrawing(s      ){
    out+=join([1,2,3,4],n=>dotInk(33+61*n,363,n,22,rays.filter(x=>x.n===n).map(x=>signRune['ABC'.indexOf(x.key)]).join('')||'·'))
   }
   if(id==='books'||has('books')&&!isDecor()){
-   let b=0
    for(let i=1;i<=9;i++){
     const z=zone('L'+i)
-    if(a.colors[z.id]===3)out+='<rect x="'+(z.x-20)+'" y="426" width="40" height="52" stroke="none" fill="'+dryInk(3)+'"/>'+textMark(z.x,451,['╶','─','➜'][b++]||'·',29)
+    if(a.colors[z.id]===3)out+='<rect x="'+(z.x-20)+'" y="426" width="40" height="52" stroke="none" fill="'+dryInk(3)+'"/>'
    }
   }
   if(id==='pins')out+=join(l.names,(_,i)=>{
@@ -1094,7 +1088,7 @@ function resizePhone(){
   phoneKey=''
   if(modal==='phoneMenu'){modal='';dlg.close()}
   if(!modal)refreshDesk()
- }else if(enabled&&!reading&&phoneTarget())framePhone()
+ }else if(enabled&&!reading&&phoneTarget()){fitPhone();framePhone()}
  else camera(a.camera)
 }
 function phoneMenu(){
@@ -1189,7 +1183,10 @@ function layoutPhone(panel            ){
  const top='<div class="phoneTop">'+back+'<h2>'+title+badge+'</h2>'+extra+(help?.outerHTML||'')+tools+'</div>'
  main.insertAdjacentHTML('afterbegin',top)
  panel.querySelector('.heading')?.remove()
- const pots=solved?'':phonePots(t)
+ // Les témoignages nommés et le cercle des couleurs servent déjà de pots.
+ const cards=!solved&&!sim&&!!panel.querySelector(':scope > :is(.stains,.spectrum)')
+ app.classList.toggle('cards',cards)
+ const pots=solved||cards?'':phonePots(t)
  const band=document.createElement('div')
  band.className='phonePots'
  band.innerHTML=pots
@@ -1225,8 +1222,10 @@ function layoutPhone(panel            ){
   }
   const undo=take(dock,'.controls [data-a=undo],.controls [data-a=rewind]')
   const erase=take(dock,'.controls [data-a=erase],.controls [data-a=wipeInk],.controls [data-a="pigment:0"],.controls [data-a="tint:-2"]')
-  if(undo){undo.innerHTML=icon('undo');undo.setAttribute('aria-label','Annuler')}
-  if(erase){erase.innerHTML=icon('erase');erase.setAttribute('aria-label','Gomme')}
+  if(undo){undo.className='';undo.innerHTML=icon('undo');undo.setAttribute('aria-label','Annuler')}
+  if(erase){erase.classList.remove('secondary');erase.innerHTML=icon('erase');erase.setAttribute('aria-label','Gomme')}
+  const whiten=take(dock,'.controls [data-a=resetFolds]')
+  if(whiten){whiten.innerHTML=icon('restart');whiten.className='';whiten.setAttribute('aria-label','Remettre les pans à blanc')}
   const check=take(dock,'[data-a^="validate:"],[data-a="checkFile"],[data-a="search"]')
   if(check&&check.textContent .length>12)check.textContent='Vérifier'
   if(!check){
@@ -1243,6 +1242,21 @@ function layoutPhone(panel            ){
  for(const empty of panel.querySelectorAll('.controls:empty,.row:empty'))empty.remove()
  for(const status of panel.querySelectorAll('.warn,.notice,.paintNote,.desk small[role=status]'))panel.prepend(status)
  if(!room&&panel.querySelector('.desk'))panel.append(panel.querySelector('.desk') )
+ const fitted=!!t&&!room&&!solved&&!sim&&!!phoneTarget()
+ app.classList.toggle('fitted',fitted)
+ if(fitted){
+  // Tout ce qui répète la toile ou relève des outils passe après les indices.
+  const extras=document.createElement('div')
+  extras.className='extras'
+  // Le calque des esquisses et le prélèvement des vases sont des aides, pas des indices.
+  if(['portrait','signature'].includes(t.mode)){
+   for(const el of panel.querySelectorAll(':scope > :is(.chips,.sources,.chips + small,.chips + small + .proofBook)'))extras.append(el)
+   const label=panel.querySelector(':scope > .paintRules + b')
+   if(label)extras.prepend(label)
+  }
+  extras.append(...panel.querySelectorAll(':scope > :is(.switch,.shelfGrid,.recap,.rays,.controls,.altPaint,.secondary,.desk)'))
+  panel.append(extras)
+ }
  main.append(band,dock)
  if(band.children.length&&(!changed||band.classList.contains('studioBand'))){
   band.scrollLeft=old
@@ -1255,8 +1269,38 @@ function layoutPhone(panel            ){
  const box=phoneTarget()
  const aspect=box?Math.max(.63,Math.min(1.3,box[3]/box[2]+.12)):1.3
  app.style.setProperty('--drawing',aspect*100+'vw')
+ if(changed)fitPhone()
  if(changed&&box)framePhone()
  else camera(a.camera)
+}
+// Partage la hauteur entre le dessin et les indices : le dessin cède d’abord la
+// place superflue, puis le texte se resserre (14 px, 13 px en dernier recours).
+function fitPhone(){
+ app.style.removeProperty('--fit')
+ app.dataset.density='0'
+ const box=phoneTarget(),panel=byId('panel')
+ if(!box||!app.classList.contains('fitted')||innerWidth>innerHeight)return
+ const main=app.querySelector             ('main') ,extras=panel.querySelector             ('.extras') 
+ const scale=Number(document.documentElement.style.getPropertyValue('--ui-scale'))||1
+ const bars=()=>['.phoneTop','.phonePots','.phoneDock'].reduce((sum,k)=>sum+(main.querySelector             (k)?.offsetHeight||0),0)
+ const width=main.clientWidth,shape=box[3]/box[2]
+ const ideal=Math.min(width*Math.max(.63,Math.min(1.3,shape+.12)),innerHeight*.6)
+ const least=Math.max(130*scale,Math.min(width*shape+8,width*.5,innerHeight*.32))
+ const good=Math.max(least,Math.min(ideal*.7,width*shape))
+ const wasReading=reading
+ app.classList.remove('reading')
+ extras.style.display='none';panel.style.height='auto';panel.style.maxHeight='none'
+ let height=0
+ for(const density of ['0','1','2','3']){
+  app.dataset.density=density
+  height=main.clientHeight-(bars()+panel.offsetHeight)*scale
+  if(height>=(density<'2'?good:least))break
+ }
+ // Trop de texte pour un seul écran (le coffre) : garder une lecture confortable.
+ if(least-height>200*scale){app.dataset.density='1';height=ideal*.7}
+ extras.style.display=panel.style.height=panel.style.maxHeight=''
+ app.classList.toggle('reading',wasReading)
+ app.style.setProperty('--fit',Math.floor(Math.max(least,Math.min(ideal,height)))+'px')
 }
 
 // app
@@ -1690,7 +1734,7 @@ function shelfGrid(){
 }
 function chestClues(){
  const lines=[
- ['letters','books','Les livres',has('letters')?'Le signet désigne le '+derived(l,a).word.toLowerCase()+'.':has('books')?'Lis les six lettres pour identifier le meuble.':'Colorie les collections pour révéler le mot.'],
+ ['letters','books','Les livres',has('letters')?'Les lettres désignent le '+derived(l,a).word.toLowerCase()+'.':has('books')?'Lis les six lettres pour identifier le meuble.':'Colorie les collections pour révéler le mot.'],
  ['symbol','patch','La mosaïque',has('symbol')?'Compte chaque symbole sur les cases Fraise uniquement.':has('patch')?'Identifie la silhouette pour soulever le rabat.':'Peins la grille pour soulever le rabat.'],
  ['lamp','lamp','La lampe',has('lamp')?'Projections · '+litSigns(l.orderMarks,a.colors).map(x=>x.mark).join(' · '):'Résous la lampe pour connaître l’ordre des symboles.']]
  return '<div class="clueStack">'+join(lines,([id,group,title,detail])=>btn(id==='symbol'&&has('symbol')?'quilt':'open:'+group,pic(group)+'<span><b>'+title+'</b> · '+(has(id)?'✓':'À faire')+'<br>'+detail+'</span>'+icon(has(id)?'zoom':'back'),has(id)?'ready':''))+'</div>'
@@ -1719,7 +1763,7 @@ function reveal(id       ){
   return t+'<div class="inscription">'+zone(k).label+' · '+pal(a.colors[k]).name+'</div>'
  }
  if(id==='lamp')return t+lampRays()
- if(id==='letters')return t+bookmark()+'<div class="word">'+derived(l,a).word+'</div>'
+ if(id==='letters')return t+'<div class="word">'+derived(l,a).word+'</div>'
  if(id==='seats')return t+evidence(false)
  if(id==='code')return t+evidence()
  return t
