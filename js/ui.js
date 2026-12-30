@@ -29,7 +29,7 @@ function openFile(i       ){
  const c=file()
  states[c.id]=(states[c.id]?readCanvas(states[c.id],i):startCanvas(i))       
  l=catalogue[0];a=fresh(l);clearTrial()
- app.className='paintRoom'
+ phoneKey='';app.className='paintRoom'
  if(dlg.open)dlg.close()
  setPath(painting().step)
  mount(booksArt[i].svg)
@@ -96,7 +96,7 @@ function filePanel(){
  (g.revised?'<p class="paintNote">Nouvelles énigmes ! Les pistes inchangées et ton compteur sont conservés.</p>':'')+status+trailButtons()+
  btn('path:9',icon('brush')+' Colorier le décor','secondary')+'<div class="row progress"><b>'+paintedCount(g)+' / '+levelSize(j)+' zones</b><meter max="'+levelSize(j)+'" value="'+paintedCount(g)+'"></meter></div>'+
  (g.solved.some(Boolean)?lightSwitch():'')+(g.won?btn(j<2?'file:'+(j+1):'gallery',j<2?'Tableau suivant →':'Retour aux enquêtes','primary'):'')
- const head='<div class="heading">'+homeBtn+'<h2>'+(t?.name||'Colorier le décor')+'</h2>'+(t&&!g.solved[n]?ib('help','help','Indice'):'')+'</div>'
+ const head='<div class="heading">'+homeBtn+'<h2>'+(t?.name||'Colorier le décor')+'</h2>'+(t&&!g.solved[n]?hintButton():'')+'</div>'
  const undo=(t?.mode==='fold'?btn('resetFolds','À blanc','secondary'):btn('wipeInk',icon('erase'),ink===-1?'sel':'',false,'Gomme'))+btn('rewind',icon('undo'),'',!undoPaint.length,'Annuler')
  const next=orderFor(j).find(i=>!g.solved[i]&&canPlay(j,g,i))
  if(g.solved[n])return head+'<strong class="okPaint">Piste résolue</strong>'+recap(n)+'<p>'+(n===2?finales[j]:t.action)+'</p>'+status+
@@ -140,7 +140,7 @@ function renderFile(){
  }
  p.className=n<0?'hub':'work'
  byId('overlay').innerHTML=lateDrawing();p.innerHTML=filePanel();deskPost()
- p.scrollTop=app.dataset.scene===old?offset:0
+ p.scrollTop=app.dataset.scene===old&&!(notice&&phoneMedia.matches)?offset:0
  for(const el of p.querySelectorAll             ('[data-a^="color:"]'))el.setAttribute('aria-pressed',String(el.classList.contains('lit')||el.classList.contains('on')))
  if(focus)Array.from(p.querySelectorAll             ('[data-a]')).find(el=>el.dataset.a===focus)?.focus({preventScroll:true})
  camera(a.camera)
@@ -159,7 +159,7 @@ function fileAct(op       ,v       ){
   case 'restart':fileDialog('Recommencer ce niveau ?','<p>Cette toile, son compteur et ses récompenses seront remis à zéro.</p>'+btn('wipe','Recommencer','primary')+btn('close','Annuler','secondary'));return
   case 'wipe':close();states[file().id]=startCanvas(j)       ;openFile(j);return
   case 'book':fileDialog(file().title,btn('journal','Mes preuves illustrées','secondary')+'<p>'+intros[j]+'</p>'+join(orderFor(j),k=>'<h3>'+items[k].name+'</h3><p>'+items[k].action+'</p>')+'<p>Pour déplacer une couleur de personnage, sélectionne-la et touche un autre objet. La gomme et les indices ne coûtent rien. Seule une vérification erronée compte.</p>'+btn('close','Compris','primary'));return
-  case 'help':fileDialog('Un coup de pouce','<p>'+t.hint+'</p>'+btn('explainPaint','Expliquer la méthode','secondary')+btn('close','Retour','primary'));return
+  case 'help':if(!t)return;fileDialog('Indice','<p>'+t.hint+'</p>'+btn('explainPaint','Expliquer la méthode','secondary')+btn('close','Retour','primary'));return
   case 'explainPaint':fileDialog('Le raisonnement','<p>'+methodTip(j,n)+'</p>'+btn('revealPaint','Révéler une couleur','secondary')+btn('close','Reprendre','primary'));return
   case 'revealPaint':fileDialog('Une couleur','<p>'+hint()+'</p>'+btn('close','Retour','primary'));return
   case 'in':case 'out':camera({...a.camera,z:a.camera.z*(op==='in'?1.4:1/1.4)});return
@@ -820,6 +820,7 @@ function deskPost(){
   const candidates=range(3).filter(i=>(rows[1]<0||rows[1]===i+2)&&(rows[3]<0||rows[3]===i))
   grid?.insertAdjacentHTML('beforeend',join(candidates,i=>'<path pointer-events="none" fill="none" stroke="'+['#a72344','#116b6a','#7f4394'][i]+'" stroke-width="4" opacity=".8" d="M25 '+(30+64*i)+'h'+(302+i*7)+'v128h-44"/>'))
  }
+ layoutPhone(p)
 }
 function takeSample(n       ){
  sampling=false
@@ -1050,6 +1051,197 @@ function finishingTouches(){
  (color>0&&next.length?btn(next[0][0],icon('brush')+next[0][1]+' · '+hue(color),'secondary',false,'Peindre en '+hue(color)+' · '+next[0][1]):'')+'</div>'
 }
 
+// phone
+// Géométrie du dessin utile dans les coordonnées des cinq SVG (1000 × 1300).
+// Les rectangles incluent les nombres, repères et projections propres à la piste.
+const phoneMedia=matchMedia('(max-width:820px), (max-width:1050px) and (max-height:550px)')
+const earlyViews                         = {
+ lamp:[0,325,338,452],patch:[252,635,447,445],books:[430,312,570,280],
+ portraits:[330,12,670,350],chest:[669,558,331,362],
+ clock:[22,412,380,386],orbits:[114,38,772,360],lights:[418,304,582,318],
+ vials:[0,752,474,323],scope:[312,530,600,445]
+}
+const lateViews=[
+ [[116,104,768,560],[35,840,930,328],[135,403,702,535],[0,1010,1000,290],[0,0,1000,995],[371,345,380,367]],
+ [[0,656,1000,470],[114,0,772,451],[327,452,346,293],[0,899,1000,323],[126,464,210,284],[292,423,416,363],[657,455,216,295]],
+ [[61,346,878,412],[0,814,1000,486],[153,561,600,338],[606,24,254,278],[502,16,477,298],[0,0,496,454],[85,248,830,216],[705,557,295,344]]
+]
+function phoneTarget(){
+ if(fileIndex>=0)return lateViews[fileIndex][painting().step]
+ if(a.active==='trace')return l.lock?[0,86,163,164]:[82,105,164,164]
+ return earlyViews[a.active]
+}
+let phoneKey='',reading=false
+function framePhone(){
+ const canvas=art(),box=phoneTarget()
+ if(!box){camera({x:500,y:650,z:1});return}
+ const [x,y,w,h]=box,ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight)
+ camera({x:x+w/2,y:y+h/2,z:1000/Math.max(w,h*ratio)})
+}
+function resizePhone(){
+ if(home)return
+ const enabled=phoneMedia.matches&&!full
+ if(enabled!==app.classList.contains('phone')){
+  phoneKey=''
+  if(modal==='phoneMenu'){modal='';dlg.close()}
+  if(!modal)refreshDesk()
+ }else if(enabled&&!reading&&phoneTarget())framePhone()
+ else camera(a.camera)
+}
+function phoneMenu(){
+ const t=liveStage(),room=app.dataset.scene==='room'
+ const studio=app.querySelector                   ('.tools [data-a=studio]') 
+ const option=(cmd       ,key       ,text       )=>btn(cmd,icon(key)+text,'phoneOption')
+ const group=(title       ,content       )=>'<h3>'+title+'</h3><div class="phoneOptions">'+content+'</div>'
+ const desk=byId('panel').querySelector('.deskTools')?.innerHTML||''
+ const paint=(desk||!room||studio.style.display!=='none')?group('Atelier',desk+
+  (fileIndex<0&&t?option('clues','list','Règles'):'')+
+  (studio.style.display==='none'?'':option('studio','brush',studio.getAttribute('aria-pressed')==='true'?'Quitter le coloriage':'Coloriage libre'))):''
+ const title=fileIndex>=0?file().title:l.title
+ fileDialog(title,'<p>Profil '+profile+' · '+byId('score').textContent+'</p>'+
+ '<div class="phoneZoom">'+ib('out','minus','Réduire')+btn('refocus',icon('fit')+'Recentrer')+ib('in','plus','Agrandir')+'</div>'+
+ group('Affichage',option('full','expand','Plein écran')+option('list','list',fileIndex>=0&&textPaint?'Masquer le texte':'Mode texte'))+
+ paint+group('Enquête',option('book','book','Carnet')+option('gallery','gallery','Tableaux')+
+ option('backup','save','Sauvegarde')+option('title','palette','Accueil'))+
+ btn('restart',icon('restart')+'Recommencer ce tableau','secondary'))
+ modal='phoneMenu'
+}
+function phoneAction(cmd       ){
+ if(home)return false
+ if(modal==='phoneMenu'){
+  modal='';dlg.close();dlg.innerHTML=''
+  if(cmd==='close'){byId('phoneMenu')?.focus();return true}
+ }
+ if(cmd==='phoneMenu'){phoneMenu();return true}
+ if(cmd==='refocus'){framePhone();return true}
+ if(reading&&cmd.startsWith('color:')&&app.querySelector('.studioBand'))reading=false
+ if(cmd==='readPanel'){
+  reading=!reading
+  app.classList.toggle('reading',reading)
+  const toggle=byId('readPanel')
+  toggle.innerHTML=readLabel()
+  toggle.setAttribute('aria-expanded',String(reading))
+  if(reading)byId('panel').scrollTop=0
+  if(phoneTarget())framePhone()
+  else camera(a.camera)
+  return true
+ }
+ if(cmd==='list'&&fileIndex>=0&&painting().step>=0&&phoneMedia.matches){
+  reading=!textPaint
+  if(reading)requestAnimationFrame(()=>{
+   const list=byId('panel')?.querySelector('.altPaint')
+   if(list)list.scrollIntoView({block:'start'})
+  })
+ }
+ return false
+}
+function readLabel(){
+ return icon(reading?'down':'up')+(reading?'Dessin':app.dataset.scene==='room'?'Pistes':phoneTarget()?'Consignes':'Palette')
+}
+function phonePots(t    ){
+ if(!t||sim)return ''
+ const colors=inkList()
+ if(!colors.length)return ''
+ return join(colors,n=>{
+  const who=t.mode==='owner'?file().cast[pigments.indexOf(n)]:t.kind==='trace'?l.mural.cast[l.mural.inks.indexOf(n)]:null
+  const label=who|| (t.id==='clock'?'+'+hours[n]+' h':hue(n))
+  const num=t.id==='lamp'?'<b>'+n+'</b>':''
+  const active=activePot()===n
+  return btn(potCommand(n),'<span>'+swatch(n)+num+'</span><small>'+label+'</small>',active?'chosen':'',false,(who?who+' · ':'')+(num?'Pot '+n+' · ':'')+desc(n))
+ })
+}
+function layoutPhone(panel            ){
+ const main=app.querySelector('main') 
+ const old=main.querySelector             ('.phonePots')?.scrollLeft||0
+ for(const el of main.querySelectorAll('.phoneTop,.phonePots,.phoneDock'))el.remove()
+ const enabled=phoneMedia.matches&&!full
+ app.classList.toggle('phone',enabled)
+ if(!enabled){app.classList.remove('reading');phoneKey='';return}
+ const room=app.dataset.scene==='room',t=liveStage()
+ app.classList.toggle('simulation',sim)
+ const solved=fileIndex<0?done(a.active):!!painting().solved[painting().step]
+ const key=app.dataset.canvas+'-'+app.dataset.scene+'-'+!!solved
+ const changed=key!==phoneKey
+ if(changed)reading=false
+ phoneKey=key
+ app.classList.toggle('reading',reading)
+ const title=panel.querySelector(room?'h1':'.heading h2')?.textContent||''
+ const meta=panel.querySelector('.meta')
+ if(room&&meta){
+  const tally=meta.textContent .split(' · ').at(-1)
+  meta.textContent=tally+' · '+score(fileIndex<0?a:painting())
+ }
+ const progress=panel.querySelector('.heading>b')?.textContent
+ const badge=progress?'<small>'+progress+'</small>':''
+ const back=room?btn('title',logo,'phoneHome',false,'Le Tableau maudit'):ib(fileIndex<0?'room':'path:-1','back','Retour au tableau')
+ const help=panel.querySelector('[data-a=help]')
+ const tools=ib('phoneMenu','menu','Menu et outils').replace('<button','<button id="phoneMenu"')
+ const extra=room?ib('gallery','gallery','Choisir une enquête'):''
+ const top='<div class="phoneTop">'+back+'<h2>'+title+badge+'</h2>'+extra+(help?.outerHTML||'')+tools+'</div>'
+ main.insertAdjacentHTML('afterbegin',top)
+ panel.querySelector('.heading')?.remove()
+ const pots=solved?'':phonePots(t)
+ const band=document.createElement('div')
+ band.className='phonePots'
+ band.innerHTML=pots
+ for(const button of band.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.classList.contains('chosen')))
+ const dock=document.createElement('div')
+ dock.className='phoneDock'
+ dock.innerHTML='<button data-a="readPanel" id="readPanel" aria-expanded="'+reading+'">'+readLabel()+'</button>'
+ const take=(parent            ,selector       )=>{
+  const el=panel.querySelector             (selector)
+  if(el)parent.append(el)
+  return el
+ }
+ if(room){
+  dock.innerHTML+=ib('book','book','Carnet')
+  const color=take(dock,':scope > [data-a="studio"],:scope > [data-a="byNumber"],:scope > [data-a="path:9"]')
+  if(color){color.innerHTML=icon('brush')+'Colorier';color.className='primary'}
+ }else if(solved){
+  const next=take(dock,':scope > .primary')
+  if(next)next.textContent='Continuer'
+  else dock.innerHTML+=btn(fileIndex<0?'room':'path:-1','Voir la toile','primary')
+ }else{
+  if(!t){
+   take(band,'.swatches,.brushBox')
+   band.classList.add('studioBand')
+  }
+  const undo=take(dock,'.controls [data-a=undo],.controls [data-a=rewind]')
+  const erase=take(dock,'.controls [data-a=erase],.controls [data-a=wipeInk],.controls [data-a="pigment:0"],.controls [data-a="tint:-2"]')
+  if(undo){undo.innerHTML=icon('undo');undo.setAttribute('aria-label','Annuler')}
+  if(erase){erase.innerHTML=icon('erase');erase.setAttribute('aria-label','Gomme')}
+  const check=take(dock,'[data-a^="validate:"],[data-a="checkFile"],[data-a="search"]')
+  if(check&&check.textContent .length>12)check.textContent='Vérifier'
+  if(!check){
+   const resume=fileIndex<0&&resumeScene?'resume':fileIndex>=0&&painting().step===studioStep&&priorPath>=0?'backPaint':''
+   dock.innerHTML+=btn(resume||(fileIndex<0?'room':'path:-1'),resume?'Reprendre':'Retour','primary')
+  }
+  if(draftPaint&&check){
+   check.remove()
+   take(dock,'[data-a=keep]')
+   const discard=take(dock,'[data-a=discard]')
+   if(discard){discard.textContent='Jeter';discard.setAttribute('aria-label','Abandonner l’essai')}
+  }
+ }
+ for(const empty of panel.querySelectorAll('.controls:empty,.row:empty'))empty.remove()
+ for(const status of panel.querySelectorAll('.warn,.notice,.paintNote,.desk small[role=status]'))panel.prepend(status)
+ if(!room&&panel.querySelector('.desk'))panel.append(panel.querySelector('.desk') )
+ main.append(band,dock)
+ if(band.children.length&&(!changed||band.classList.contains('studioBand'))){
+  band.scrollLeft=old
+  const active=band.querySelector             ('.chosen,.sel,.lit')
+  if(active&&band.scrollWidth>band.clientWidth){
+   const b=active.getBoundingClientRect(),r=band.getBoundingClientRect()
+   if(b.left<r.left||b.right>r.right)band.scrollLeft+=b.left-r.left-(r.width-b.width)/2
+  }
+ }
+ const box=phoneTarget()
+ const aspect=box?Math.max(.63,Math.min(1.3,box[3]/box[2]+.12)):1.3
+ app.style.setProperty('--drawing',aspect*100+'vw')
+ if(changed&&box)framePhone()
+ else camera(a.camera)
+}
+
 // app
 
 
@@ -1059,6 +1251,9 @@ function finishingTouches(){
                                 
 const app=document.querySelector             ('#app') ,dlg=document.querySelector('dialog') 
 const ico={
+ save:'M3 3H17L21 7V21H3ZM7 3V10H16V3M7 21V14H17V21',
+ bulb:'M9 18H15M10 21H14M8 15C8 12 5 12 5 8A7 7 0 0 1 19 8C19 12 16 12 16 15Z',
+ menu:'M4 6H20M4 12H20M4 18H20',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',
  pipette:'M3 21l4-1L19 8l-3-3L4 17zM12 5l7 7M16 5l2-2q3-2 4 2l-3 3',
  restart:"M4 10a8.5 8.5 0 1 1 1.8 7M4 4v6h6", fit:"M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6 M8 8h8v8H8z",move:"M12 2V22M2 12H22M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4", 
  gallery:'M3 4h18v16H3z M3 16l5-5 5 5 3-3 5 5 M15 8a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0',
@@ -1164,7 +1359,7 @@ function saveLabel(){
 function clearTrial(){pickZone='';trial={};sim=false;sel='';simHistory=[]}
 function load(level      ){
  viewAt(catalogue.indexOf(level))
- resumeScene='';app.className='';home=false;line=-1;l=level;a=states[l.id]||fresh(l);modal='';warning='';blocked=false;message='';person=0;historyStack=[];clearTrial()
+ resumeScene='';phoneKey='';app.className='';home=false;line=-1;l=level;a=states[l.id]||fresh(l);modal='';warning='';blocked=false;message='';person=0;historyStack=[];clearTrial()
  full=false;error=false;lastKind='';helpPage=0;review=''
  if(dlg.open)dlg.close()
  dlg.innerHTML=''
@@ -1240,7 +1435,9 @@ function camera(c       ){
  app.classList.toggle('magnified',c.z>1.1)
  const ratio=svg.clientWidth/Math.max(1,svg.clientHeight)
  // Sur téléphone la fenêtre de détail s’élargit sans étirer la toile.
- const p=clampCamera(c),w=1000/p.z,h=p.z>1.1?Math.min(1300/p.z,w/ratio):1300/p.z
+ const p=clampCamera(c),w=1000/p.z
+ const detail=app.classList.contains('phone')&&!!phoneTarget()&&!full
+ const h=detail?Math.min(1300,w/ratio):p.z>1.1?Math.min(1300/p.z,w/ratio):1300/p.z
  p.y=Math.max(h/2,Math.min(1300-h/2,c.y))
  a.camera=p
  svg.setAttribute('viewBox',[p.x-w/2,p.y-h/2,w,h].join(' '))
@@ -1427,7 +1624,7 @@ function patchGuide(s     ){
  const text=r?r.text+' '+num+' sur '+r.total+' actuellement.':'Chaque nombre donne le total de cases fraise, où qu’elles soient. Peins le reste en ciel.'
  return '<div class="explain"><p class="prompt">'+text+'</p>'+
  '<div class="desktopRules"><strong>Deux exemples pour le même total</strong>'+examples()+
- '<p>Commence par les deux 5. Peins toute leur ligne et leur colonne en Fraise. Touche un nombre pour repérer les cases.</p></div>'+
+ '<p>Touche un nombre pour repérer les cases de la ligne ou de la colonne.</p></div>'+
  btn('clues','Comment lire la grille ?','text')+'</div>'
 }
 function ruleBody(r                      ){
@@ -1510,9 +1707,12 @@ function reveal(id       ){
  if(id==='code')return t+evidence()
  return t
 }
+function hintButton(){
+ return btn('help',icon('bulb')+'Indice','hintButton')
+}
 function firstMove(s     ){
- const tips=l.lock?{clock:'Teste d’abord un seul saut jusqu’à 4 h.',orbits:'Cherche la planète qui apparaît sur les trois relevés.',lights:'Commence par les deux lanternes sans mélange.',vials:'Recopie les cinq traces avant de chercher les teintes manquantes.',trace:'Les diagonales de Sirius limitent les places de Véga.'}:{lamp:'Le pot C est pair. Essaie les deux possibilités en doublant le numéro de A.',books:'Dans la première collection, Sauge doit être au milieu.',pins:'Fraise doit être à gauche de Ciel. Qui peut encore porter Ciel ?',trace:'Place Malo dans la colonne D. Les teintes des reflets sont indépendantes des broches.'}
- return tips[s.id]?'<small class="entryTip">'+(l.lock?'Piste':'Premier geste')+' · '+tips[s.id]+'</small>':''
+ const tips={clock:'Teste d’abord un seul saut jusqu’à 4 h.',orbits:'Cherche la planète qui apparaît sur les trois relevés.',lights:'Commence par les deux lanternes sans mélange.',vials:'Recopie les cinq traces avant de chercher les teintes manquantes.'}
+ return tips[s.id]||''
 }
 function panel(){
  const s=current(),d=isDecor(),end=done(a.active)
@@ -1521,12 +1721,12 @@ function panel(){
  if(a.active==='room')return hub()
  const nav=join([...paths,'decor'],id=>trail(id,true))
  return `<div class="heading">${btn('room',icon('back')+'<span>Retour</span>','back',false,'Tout le tableau')}<h2>${d&&a.free?'Coloriage libre':s?.kind==='verdict'?labels.chest:s?.title||labels[a.active]}</h2>${s?.kind==='paint'?'<b>'+painted(s.zones)+'/'+s.zones.length+'</b>':d&&a.free?'<b>'+custom+'/'+total+'</b>':d?'<b>'+decor().filter(z=>a.colors[z.id]).length+'/'+decor().length+'</b>':''}
- ${s&&!end?btn('clues',icon('book')+'Indices','clue')+ib('help','help','Aide progressive'):''}</div>
+ ${s&&!end?btn('clues',icon('book')+'Règles','clue')+hintButton():''}</div>
  ${d&&resumeScene?btn('resume',icon('back')+'Reprendre la piste','secondary'):''}
  ${deskTools()}${message?'<div class="'+(error?'warn':'notice')+'">'+message+'</div>':''}
  ${end?'<div class="success"><h3>'+icon('check')+' Piste résolue</h3>'+reveal(finishedBy[a.active])+'</div>':
  d?'<p>'+ (a.free?(l.lock&&!has('verdict')?'Peins le décor. Touche un instrument pour reprendre son énigme.':'Choisis une couleur et touche le dessin, même sur les objets des énigmes. Tes réponses restent intactes.'):'Touche un numéro pour le colorier.<span class="extraTip"> Choisis une pastille pour repérer les zones de même numéro.</span>')+'</p>'+palette()+(a.free?finishingTouches():'')+(a.free&&(!l.lock||has('verdict'))?'<p class="detailCount">Les énigmes affichent leurs propres couleurs. Retrouve les tiennes sur la toile.</p>':'')+progress():
- s?(s.id==='patch'?patchGuide(s):'<p class="prompt">'+s.prompt+'</p>'+firstMove(s))+
+ s?(s.id==='patch'?patchGuide(s):'<p class="prompt">'+s.prompt+'</p>')+
  (s.rules.length&&s.id!=='patch'?'<div class="desktopRules '+(['lamp','pins'].includes(s.id)?'always':'')+'">'+rules(s)+'</div>':'')+
  (a.pinned!==''&&s.rules[+a.pinned]&&!['lamp','pins'].includes(s.id)?btn('pin:'+a.pinned,icon('pin')+'<span>'+ruleBody(s.rules[+a.pinned])+'</span>','pin'):'')+answer(s):''}
  ${!pending('verdict').length&&!has('verdict')&&!['scope','chest','verdict'].includes(a.active)?btn(l.lock?'open:scope':'open:chest',l.lock?'Régler le télescope':'Rendre mon verdict','primary'):''}
@@ -1584,6 +1784,7 @@ function hint(){
   h[2]=s.id==='lights'?'Peins uniquement Fraise AD, Fraise DE, Miel AB, Miel BC et Ciel CD.':s.id==='vials'?['Haut','Milieu','Bas'].map((h,i)=>h+' de A à D · '+answer.slice(4*i,4*i+4).join(' – ')).join('<br>'):answer.map((c,i)=>letters5[i]+' · '+c).join('<br>')
  }else if(s.kind==='lock')h[2]='Lentilles · '+d.digits.map(hue).join(' – ')
  else h[2]=({symbol:l.motif,letters:d.ids.map(k=>k.slice(1)).join(' · '),code:d.digits.join(''),seats:l.names.map((n,i)=>n+' · '+d.places[i]).join(', '),verdict:l.names[d.who-1]+' · '+l.proofs[d.proof-1]})[s.kind]
+ if(helpPage===0&&s.kind==='instrument'&&firstMove(s))h[0]=firstMove(s)
  return '<p>'+h[helpPage]+'</p>'+(helpPage===2?'':btn('more',helpPage===0?'Expliquer':'Confirmer et voir la réponse','secondary'))
 }
 function dialogBody(){
@@ -1592,14 +1793,14 @@ function dialogBody(){
   case 'restart':return ['Recommencer le niveau ?', '<p>Les couleurs, les notes, les indices et les récompenses de cette enquête seront effacés. La toile sera vierge et le compteur d’erreurs de ce tableau repartira à zéro.</p>'+btn('reset','Oui, recommencer','primary')+btn('close','Annuler','secondary')]
   case 'incompatible':return ['Sauvegarde incompatible','<p>Remplacer la partie locale ou continuer sans sauvegarder ?</p>'+btn('reset','Remplacer et recommencer','primary')+btn('close','Continuer sans sauvegarder','secondary')]
   case 'list':return ['Mode texte',zoneList()]
-  case 'help':return ['Aide · '+(helpPage+1)+'/3',hint()]
+  case 'help':return [['Indice','Le raisonnement','La réponse'][helpPage],hint()+btn('close','Reprendre','primary')]
   case 'quilt':return ['Les gravures','<p>Compte seulement les gravures des cases <b>Fraise</b>. Ignore les cases Ciel et les losanges.</p>'+mini('patch')+'<details><summary>Lire les gravures en texte</summary>'+mosaicText()+'</details>'+btn('close','Retour au coffre','secondary')]
   case 'review':{
    const r=step(review)
    return [r.title,mini(r.object)+'<section>'+reveal(r.id)+'</section>'+btn('open:'+r.object,'Voir sur la toile','primary')+btn('book','Retour au carnet','secondary')]
   }
   case 'clues':if(s .kind==='trace')return [s .title,'<p>'+s .prompt+'</p><p>Le petit numéro indique la zone. Les hachures repèrent les lignes et colonnes prises par les autres couleurs. Pour déplacer une teinte, sélectionne-la et repeins une case. Retouche sa case pour l’effacer.</p>'+join(l.mural.hints,(h,i)=>'<p><b>'+l.mural.cast[i]+'</b> · '+h+'</p>')+btn('close','Continuer','secondary')]
-   if(s .kind==='instrument')return [s .title,'<p>'+s .prompt+'</p><div class="lab">'+labClues(s )+'</div><p>'+s .help[0]+'</p><p>Tu peux annuler ou rétablir cet instrument sans pénalité. Seules les vérifications incorrectes ajoutent une erreur.</p>'+btn('close','Continuer','secondary')]
+   if(s .kind==='instrument')return [s .title,'<p>'+s .prompt+'</p><div class="lab">'+labClues(s )+'</div><p>Tu peux annuler ou rétablir cet instrument sans pénalité. Seules les vérifications incorrectes ajoutent une erreur.</p>'+btn('close','Continuer','secondary')]
    if(s .kind==='lock')return [s .title,'<p>'+l.note+'</p>'+join(s .requires.filter(has),id=>'<section>'+reveal(id)+'</section>')+btn('close','Retour au télescope','secondary')]
    return [s .id==='patch'?'Lire la mosaïque':s .title,'<p>'+s .prompt+'</p>'+rules(s )+(s .id==='symbol'?'<p>Observe la silhouette qui se détache du fond ciel.</p>':'')+(s .id==='letters'?'<p>'+step('books').reveal+'</p>':'')+(['code','verdict'].includes(s .id)?chestClues():'')+(['seats','verdict'].includes(s .id)?evidence():'')+btn('close','Retour à la toile','secondary')]
   case 'book':return ['Carnet de Céleste','<p>'+l.intro+'</p><p>« '+l.note+' »</p><h3>Mes pistes</h3><div class="booknav">'+join(paths,id=>trail(id,true))+'</div>'+btn('journal','Prélever une couleur','secondary')+'<h3>Découvertes</h3>'+
@@ -1698,6 +1899,7 @@ function hit(k       ){
  }
 }
 function act(cmd       ){
+ if(phoneAction(cmd))return
  const [event,value]=cmd.split(':')
  if(displayAction(event,value))return
  const final=!home&&(fileIndex<0?event==='validate'&&value==='verdict'&&!has('verdict'):event==='checkFile'&&painting().step===2&&!painting().won)
@@ -1736,7 +1938,7 @@ function gameCommand(cmd       ){
   case 'reset':blocked=false;warning='';a=fresh(l);full=false;choose('room');lastKind='';announce('Niveau recommencé. Toile vierge.');break
   case 'pin':a.pinned=a.pinned===v?'':v;modal='';break
   case 'review':if(has(v)){review=v;modal='review'}break
-  case 'help':if(sim){say('Reviens à Peindre pour demander de l’aide.');break}helpPage=0;modal='help';a.help[s .id]=Math.max(1,a.help[s .id]||0);break
+  case 'help':if(!s)return;helpPage=0;modal='help';a.help[s .id]=Math.max(1,a.help[s .id]||0);break
   case 'more':helpPage=Math.min(2,helpPage+1);a.help[s .id]=Math.max(a.help[s .id],helpPage+1);break
   case 'zone':hit(v);break
   case 'tint':if(s?.kind==='trace'){a.brush=n+1;if(pickZone){paintMural(+pickZone);pickZone=''}}break
@@ -1983,7 +2185,7 @@ function bindGestures(){
   camera(c);save()
  },{passive:false})
 }
-window.addEventListener('resize',()=>{if(!home)camera(a.camera)})
+window.addEventListener('resize',resizePhone)
 try{localStorage.setItem(base+':probe','1');localStorage.removeItem(base+':probe');localOK=true;profile=Number(localStorage.getItem(base))||1}catch{}
 pickProfile(Number.isInteger(profile)&&profile>=1&&profile<=6?profile:1)
 window.addEventListener('hashchange',navigateSite)
