@@ -66,5 +66,5 @@ export function startScreen(boards      ,last       ,profile       ,warn       ,
  ${b?.begun?`<div class="lastPlayed">${b.title} · ${b.count}/${b.total}</div>`:''}
  </div>
  ${warn?`<div class="saveWarning" role="status">${warn}</div>`:''}
- <span class="edition">V20</span></div>`
+ <span class="edition">V21</span></div>`
 }

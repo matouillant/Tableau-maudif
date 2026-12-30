@@ -1,6 +1,6 @@
-import {seamNumber,identifyCaller} from './deductions.js?v=20'
-import {cases,range} from './cases.js?v=20'
-import {pigments,rooms,solutions,arrangements,readPainting,decorCounts} from './toiles.js?v=20'
+import {seamNumber,identifyCaller} from './deductions.js?v=21'
+import {cases,range} from './cases.js?v=21'
+import {pigments,rooms,solutions,arrangements,readPainting,decorCounts} from './toiles.js?v=21'
 // Les lettres sont des identifiants de calques, indépendants de l’ordre des pistes.
 export const tracks='abcefghi'
 export const studioStep=9
@@ -104,8 +104,8 @@ export function museumActs(){
  'En cumulant les déplacements, tu arrives au cœur cinq pas après l’étoile, donc un pas avant. Cherche le passage du froid au chaud.',[],'De gauche à droite, étoile, lune, cœur, losange, fleur et goutte.')
  const rope=job('Les cordons','rope',serial(4),[1,2,4],[4,1,2,4],[500,1114,1.04],'286 1010 118 118',
  'Peins les quatre boules des poteaux. Chaque cordon prend automatiquement le mélange des boules qui le bordent.',
- ['De gauche à droite, les cordons doivent être Pêche, Lilas et Sauge.','Les boules voisines doivent être différentes.'],
- 'La deuxième boule sert à la fois au mélange Pêche et au mélange Lilas. Trouve leur pigment commun.',[],'Les quatre boules se lisent de gauche à droite.')
+ ['Il faut un cordon Pêche, un cordon Lilas et un cordon Sauge. À toi de trouver leur ordre.','Le cordon Sauge n’est pas au milieu.','Le cordon Pêche est à gauche du cordon Lilas, sans être forcément juste à côté.','La boule 1 n’est pas Ciel.'],
+ 'Deux cordons voisins partagent la boule qui les sépare. Elle porte donc le pigment commun à leurs deux mélanges.',[],'Les quatre boules se lisent de gauche à droite.')
  const source=[2,0,1,3]
  const negative=job('Le négatif','negative',['Ciel du tableau','Soleil','Pic gauche','Colline'],disc,source.map(i=>advance(glass.target[i],3)),[234,599,3.55],'144 494 173 173',
  'Dans le petit paysage de gauche, restitue le négatif de la verrière. Pour chaque motif, prends la teinte diamétralement opposée sur le cercle.',

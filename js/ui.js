@@ -1,13 +1,13 @@
-import {cases,range,scene,locate} from './cases.js?v=20'
-import {pigments,rooms} from './toiles.js?v=20'
-import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js?v=20'
-import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js?v=20'
-import {startScreen,titleTools} from './title.js?v=20'
-import {litSigns,braceletInks,panelNumber,knots} from './deductions.js?v=20'
-import {prizeAt,crownReady} from './prizes.js?v=20'
-import {pack,unpack} from './saves.js?v=20'
-import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js?v=20'
-import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js?v=20'
+import {cases,range,scene,locate} from './cases.js?v=21'
+import {pigments,rooms} from './toiles.js?v=21'
+import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js?v=21'
+import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js?v=21'
+import {startScreen,titleTools} from './title.js?v=21'
+import {litSigns,braceletInks,panelNumber,knots} from './deductions.js?v=21'
+import {prizeAt,crownReady} from './prizes.js?v=21'
+import {pack,unpack} from './saves.js?v=21'
+import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js?v=21'
+import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js?v=21'
 export function launch(catalogue,booksArt){
 // plans
 
@@ -727,8 +727,8 @@ function lateDrawing(){
 }
 function methodTip(j       ,i       ){
  return [
- ['Trois personnes doivent encore entrer après Victor. Il ne peut donc pas prendre la troisième place.','Deux paires occupent déjà quatre lampes. Le mélange qui ne sert qu’une fois se trouve sur la lampe isolée.','Les nœuds donnent un numéro, la lumière désigne un autre masque, et le fauteuil dépend de Victor. Lis chaque source séparément.','Mets de côté le billet qui finit par Ciel. Intercale une boucle avant ce dernier billet.','Compare les deux paires de pans identiques. Les cordes 4 et 5 ont autant de nœuds. Leur total doit faire avancer le pan 5 d’un cran après les tours complets.','Lis les masques de droite à gauche puis déplace la frise. Chaque lampe Pêche vaut un seul cran.'],
- ['Le cœur précède immédiatement l’étoile. Sur le cercle, une seule frontière passe du froid au chaud dans ce sens.','Le Miel ne peut être ni au milieu ni aux extrémités. Utilise ensuite le cœur pour trancher.','Repère la couleur du premier poteau. Sélectionne les vases des deux motifs de cette couleur puis relève le nom dans le catalogue.','Cherche d’abord le pigment commun aux deux premiers mélanges, puis celui des deux derniers.','Compare les motifs à la verrière. Sur le cercle, les opposés sont séparés par trois intervalles.','Après un quart de tour horaire, le bas gauche devient le haut gauche. Avance les teintes seulement après la rotation.','Si Fraise et Sauge étaient présentes, le premier essai exclurait Pêche et Lilas. Le deuxième ne pourrait alors pas contenir trois bonnes couleurs.'],
+ ['La chaîne peut se lire dans un sens ou dans l’autre. Cléo doit rester à droite de Basile et Victor sur une place impaire. Essaie les deux sens.','Deux paires occupent déjà quatre lampes. Le mélange qui ne sert qu’une fois se trouve sur la lampe isolée.','Les nœuds donnent un numéro, la lumière désigne un autre masque, et le fauteuil dépend de Victor. Lis chaque source séparément.','Mets de côté le billet qui finit par Ciel. Intercale une boucle avant ce dernier billet.','Compare les deux paires de pans identiques. Les cordes 4 et 5 ont autant de nœuds. Leur total doit faire avancer le pan 5 d’un cran après les tours complets.','Lis les masques de droite à gauche puis déplace la frise. Chaque lampe Pêche vaut un seul cran.'],
+ ['Le cœur précède immédiatement l’étoile. Sur le cercle, une seule frontière passe du froid au chaud dans ce sens.','Le Miel ne peut être ni au milieu ni aux extrémités. Utilise ensuite le cœur pour trancher.','Repère la couleur du premier poteau. Sélectionne les vases des deux motifs de cette couleur puis relève le nom dans le catalogue.','Le cordon Sauge est à un bout et Pêche passe avant Lilas. Il reste deux ordres possibles. Pour chacun, cherche la couleur de la première boule.','Compare les motifs à la verrière. Sur le cercle, les opposés sont séparés par trois intervalles.','Après un quart de tour horaire, le bas gauche devient le haut gauche. Avance les teintes seulement après la rotation.','Si Fraise et Sauge étaient présentes, le premier essai exclurait Pêche et Lilas. Le deuxième ne pourrait alors pas contenir trois bonnes couleurs.'],
  ['La clé ronde de Hugo doit laisser une clé deux numéros plus bas. Puis retire ces deux clés avant de former la somme de neuf.','Si les deux valises de droite sont Ciel, aucun sommet ne peut être la valise 1 et elle ne peut compléter aucune paire Miel. Que lui reste-t-il ?','Compare d’abord les appels à la plaque. Parmi ceux de la bonne couleur, élimine la mauvaise famille de valise. La clé donne le dernier critère.','Après 2 h, le saut de 6 h est imposé. Cherche ensuite comment atteindre le quatrième arrêt à temps.','A est sincère dans les deux cas possibles de B et C. F suit A. Compare alors D à C pour évaluer la phrase de E.','La teinte répétée ne peut aller ni sur le ciel, ni sur le disque, ni sur la montagne. Deux surfaces restent disponibles.','Lis la valise de Diane, la dernière patte du chat et la zone de la fenêtre dont le rang est le nombre de menteurs.','Les lettres suivent la chronologie de la ronde. B correspond au deuxième arrêt. Si B ment, fais un demi-tour sur le cercle.']
  ][j][i]
 }
@@ -1551,7 +1551,7 @@ function muralTools(list=false){
  return '<div class="stains">'+join(c.cast,(name,i)=>{
   const k=a.prints[i],n=c.inks[i]
   return btn('tint:'+i,bubble(n,name[0])+'<span><b>'+name+' · '+hue(n)+'</b>'+c.hints[i]+'</span><b>'+(k<0?'–':m.xy(k))+'</b>',a.brush===i+1?'lit':'')
- })+'</div>'+(list?'<div class="gridClues">'+join(m.cells,k=>m.items[k]?'':btn('spot:'+k,m.xy(k)+' · Zone '+(m.room(k)+1)+' · '+(c.cast[a.prints.indexOf(k)]||'Vierge'),'choice'))+'</div>':'')+
+ })+'</div>'+(list?'<div class="gridClues">'+join(m.cells,k=>m.items[k]?'':btn('spot:'+k,m.xy(k)+' · '+(l.lock?'Secteur ':'Panneau ')+(m.room(k)+1)+' · '+(c.cast[a.prints.indexOf(k)]||'Vierge'),'choice'))+'</div>':'')+
  '<div class="row controls">'+btn('tint:-2',icon('erase'),a.brush===-1?'sel':'',false,'Gomme')+btn('undo',icon('undo'),'',!historyStack.length,'Annuler')+validation(step('trace'))+'</div>'
 }
 function paintMural(k       ){
@@ -1757,7 +1757,7 @@ function answer(s     ){
 }
 function reveal(id       ){
  const t=step(id).reveal
- if(id==='trace')return t+' '+l.mural.cast.at(-1)+' · '+scene(l.mural).xy(a.prints.at(-1) )+' · Zone '+panelNumber(l,a)
+ if(id==='trace')return t+' '+l.mural.cast.at(-1)+' · '+scene(l.mural).xy(a.prints.at(-1) )+' · '+(l.lock?'Secteur ':'Panneau ')+panelNumber(l,a)
  if(l.lock&&id!=='verdict'){
   const i=paths.indexOf(id),k=l.lock[i]
   return t+'<div class="inscription">'+zone(k).label+' · '+pal(a.colors[k]).name+'</div>'
@@ -1860,7 +1860,7 @@ function dialogBody(){
    const r=step(review)
    return [r.title,mini(r.object)+'<section>'+reveal(r.id)+'</section>'+btn('open:'+r.object,'Voir sur la toile','primary')+btn('book','Retour au carnet','secondary')]
   }
-  case 'clues':if(s .kind==='trace')return [s .title,'<p>'+s .prompt+'</p><p>Le petit numéro indique la zone. Les hachures repèrent les lignes et colonnes prises par les autres couleurs. Pour déplacer une teinte, sélectionne-la et repeins une case. Retouche sa case pour l’effacer.</p>'+join(l.mural.hints,(h,i)=>'<p><b>'+l.mural.cast[i]+'</b> · '+h+'</p>')+btn('close','Continuer','secondary')]
+  case 'clues':if(s .kind==='trace')return [s .title,'<p>'+s .prompt+'</p><p>Le petit numéro indique le '+(l.lock?'secteur':'panneau')+'. Les hachures repèrent les lignes et colonnes prises par les autres couleurs. Pour déplacer une teinte, sélectionne-la et repeins une case. Retouche sa case pour l’effacer.</p>'+join(l.mural.hints,(h,i)=>'<p><b>'+l.mural.cast[i]+'</b> · '+h+'</p>')+btn('close','Continuer','secondary')]
    if(s .kind==='instrument')return [s .title,'<p>'+s .prompt+'</p><div class="lab">'+labClues(s )+'</div><p>Tu peux annuler ou rétablir cet instrument sans pénalité. Seules les vérifications incorrectes ajoutent une erreur.</p>'+btn('close','Continuer','secondary')]
    if(s .kind==='lock')return [s .title,'<p>'+l.note+'</p>'+join(s .requires.filter(has),id=>'<section>'+reveal(id)+'</section>')+btn('close','Retour au télescope','secondary')]
    return [s .id==='patch'?'Lire la mosaïque':s .title,'<p>'+s .prompt+'</p>'+rules(s )+(s .id==='symbol'?'<p>Observe la silhouette qui se détache du fond ciel.</p>':'')+(s .id==='letters'?'<p>'+step('books').reveal+'</p>':'')+(['code','verdict'].includes(s .id)?chestClues():'')+(['seats','verdict'].includes(s .id)?evidence():'')+btn('close','Retour à la toile','secondary')]

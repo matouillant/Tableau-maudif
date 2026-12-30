@@ -35,6 +35,7 @@ export function scene(c         ){
   if(t==='E')return 'Dans la colonne la plus à droite.'
   if(t[0]==='z')return 'Deux lignes au-dessus de '+c.cast[+t[1]]+'.'
   if(t[0]==='s')return 'Dans la même pièce que '+c.cast[+t[1]]+'.'
+  if(t[0]==='u')return 'Une case en diagonale de '+c.cast[+t[1]]+', sur la ligne du dessus.'
   if(t[0]==='d')return 'Une case en diagonale de '+c.cast[+t[1]]+', même à travers un mur.'
   return 'Juste à côté '+(t==='b'?'d’un banc':'d’une '+objectsMap[t])+'.'
  }
@@ -47,6 +48,7 @@ export function scene(c         ){
   if(t==='E')return col(k)===n-1
   if(t[0]==='z')return b<0||row(k)+2===row(b)
   if(t[0]==='s')return b<0||room(k)===room(b)
+  if(t[0]==='u')return b<0||row(k)+1===row(b)&&Math.abs(col(k)-col(b))===1
   if(t[0]==='d')return b<0||Math.abs(row(k)-row(b))===1&&Math.abs(col(k)-col(b))===1
   return c.items[t].some(b=>room(k)===room(b)&&Math.abs(row(k)-row(b))+Math.abs(col(k)-col(b))===1)
  }
@@ -118,7 +120,7 @@ export function traceIssue(c         ,p         ){
  const m=scene(c)
  const i=p.findIndex((k,i)=>!m.fits(i,k,p))
  if(i>=0)return 'Relis l’indice de '+c.cast[i]+'.'
- return m.valid(p)?'':'La dernière couleur doit partager sa zone avec une seule autre couleur.'
+ return m.valid(p)?'':c.cast.at(-1)+' doit partager son '+(c.cast.length===4?'panneau':'secteur')+' avec une seule autre couleur.'
 }
 export function restoreTrace(l    ,g    ){
  if(!g.prints){
