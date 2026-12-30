@@ -96,7 +96,7 @@ function filePanel(){
  (g.revised?'<p class="paintNote">Nouvelles énigmes ! Les pistes inchangées et ton compteur sont conservés.</p>':'')+status+trailButtons()+
  btn('path:9',icon('brush')+' Colorier le décor','secondary')+'<div class="row progress"><b>'+paintedCount(g)+' / '+levelSize(j)+' zones</b><meter max="'+levelSize(j)+'" value="'+paintedCount(g)+'"></meter></div>'+
  (g.solved.some(Boolean)?lightSwitch():'')+(g.won?btn(j<2?'file:'+(j+1):'gallery',j<2?'Tableau suivant →':'Retour aux enquêtes','primary'):'')
- const head='<div class="heading">'+homeBtn+'<h2>'+(t?.name||'Colorier le décor')+'</h2>'+(t&&!g.solved[n]?hintButton():'')+'</div>'
+ const head='<div class="heading">'+homeBtn+'<h2>'+(t?stageTitle(t.name):'Colorier le décor')+'</h2>'+(t&&!g.solved[n]?hintButton():'')+'</div>'
  const undo=(t?.mode==='fold'?btn('resetFolds','À blanc','secondary'):btn('wipeInk',icon('erase'),ink===-1?'sel':'',false,'Gomme'))+btn('rewind',icon('undo'),'',!undoPaint.length,'Annuler')
  const next=orderFor(j).find(i=>!g.solved[i]&&canPlay(j,g,i))
  if(g.solved[n])return head+'<strong class="okPaint">Piste résolue</strong>'+recap(n)+'<p>'+(n===2?finales[j]:t.action)+'</p>'+status+
@@ -1086,7 +1086,7 @@ function resizePhone(){
  const enabled=phoneMedia.matches&&!full
  if(enabled!==app.classList.contains('phone')){
   phoneKey=''
-  if(modal==='phoneMenu'){modal='';dlg.close()}
+  if(modal==='phoneMenu'||modal==='stages'){modal='';dlg.close()}
   if(!modal)refreshDesk()
  }else if(enabled&&!reading&&phoneTarget()){fitPhone();framePhone()}
  else camera(a.camera)
@@ -1098,7 +1098,7 @@ function phoneMenu(){
  const group=(title       ,content       )=>'<h3>'+title+'</h3><div class="phoneOptions">'+content+'</div>'
  const desk=byId('panel').querySelector('.deskTools')?.innerHTML||''
  const paint=(desk||!room||studio.style.display!=='none')?group('Atelier',desk+
-  (fileIndex<0&&t?option('clues','list','Règles'):'')+
+  (fileIndex<0&&t?option('clues','list','Règles'):'')+(!room?option('stages','fit','Changer d’énigme'):'')+
   (studio.style.display==='none'?'':option('studio','brush',studio.getAttribute('aria-pressed')==='true'?'Quitter le coloriage':'Coloriage libre'))):''
  const title=fileIndex>=0?file().title:l.title
  fileDialog(title,'<p>Profil '+profile+' · '+byId('score').textContent+'</p>'+
@@ -1109,8 +1109,42 @@ function phoneMenu(){
  btn('restart',icon('restart')+'Recommencer ce tableau','secondary'))
  modal='phoneMenu'
 }
+// Passer d’une énigme à l’autre sans revenir au tableau.
+function stageTitle(name       ){
+ return btn('stages',name+icon('down'),'stageTitle',false,name+' · Changer d’énigme').replace('<button','<button aria-haspopup="dialog"')
+}
+// Énigme voisine dans l’ordre du tableau, en boucle, sans s’arrêter sur une piste verrouillée.
+function neighbour(way       ){
+ const early=fileIndex<0,ids=early?paths:orderFor(fileIndex).filter(i=>canPlay(fileIndex,states[file().id],i))
+ const k=ids.indexOf(early?a.active:painting().step)
+ return k<0||ids.length<2?null:ids[(k+way+ids.length)%ids.length]
+}
+function hopButton(way       ){
+ const id=neighbour(way)
+ if(id===null)return ''
+ const name=fileIndex<0?labels[id]:chapters[fileIndex][id].name
+ return btn('hop:'+way,icon(way<0?'back':'next'),'hop',false,(way<0?'Énigme précédente · ':'Énigme suivante · ')+name)
+}
+function stageMenu(){
+ const early=fileIndex<0,list=early?'<div class="stageList">'+join(paths,id=>trail(id))+'</div>':trailButtons().replace('illustrated','illustrated stageList')
+ fileDialog('Changer d’énigme',list+btn(early?'room':'path:-1',icon('fit')+'Voir tout le tableau','secondary'))
+ modal='stages'
+ const now=dlg.querySelector('[data-a="'+(early?'open:'+a.active:'path:'+painting().step)+'"]')
+ if(now){now.classList.add('current');now.setAttribute('aria-current','step')}
+}
 function phoneAction(cmd       ){
  if(home)return false
+ if(modal==='stages'){
+  modal='';dlg.close();dlg.innerHTML=''
+  const current=fileIndex<0?'open:'+a.active:'path:'+painting().step
+  if(cmd==='close'||cmd===current){app.querySelector             ('.stageTitle')?.focus();return true}
+ }
+ if(cmd==='stages'){stageMenu();return true}
+ if(cmd.startsWith('hop:')){
+  const id=neighbour(+cmd.slice(4))
+  if(id!==null)gameCommand((fileIndex<0?'open:':'path:')+id)
+  return true
+ }
  if(modal==='phoneMenu'){
   modal='';dlg.close();dlg.innerHTML=''
   if(cmd==='close'){byId('phoneMenu')?.focus();return true}
@@ -1168,7 +1202,7 @@ function layoutPhone(panel            ){
  if(changed)reading=false
  phoneKey=key
  app.classList.toggle('reading',reading)
- const title=panel.querySelector(room?'h1':'.heading h2')?.textContent||''
+ const heading=panel.querySelector(room?'h1':'.heading h2'),title=heading?.textContent||''
  const meta=panel.querySelector('.meta')
  if(room&&meta){
   const tally=meta.textContent .split(' · ').at(-1)
@@ -1180,7 +1214,7 @@ function layoutPhone(panel            ){
  const help=panel.querySelector('[data-a=help]')
  const tools=ib('phoneMenu','menu','Menu et outils').replace('<button','<button id="phoneMenu"')
  const extra=room?ib('gallery','gallery','Choisir une enquête'):''
- const top='<div class="phoneTop">'+back+'<h2>'+title+badge+'</h2>'+extra+(help?.outerHTML||'')+tools+'</div>'
+ const top='<div class="phoneTop">'+back+'<h2>'+(room?title:heading?.innerHTML||title)+badge+'</h2>'+extra+(help?.outerHTML||'')+tools+'</div>'
  main.insertAdjacentHTML('afterbegin',top)
  panel.querySelector('.heading')?.remove()
  // Les témoignages nommés et le cercle des couleurs servent déjà de pots.
@@ -1257,6 +1291,11 @@ function layoutPhone(panel            ){
   extras.append(...panel.querySelectorAll(':scope > :is(.switch,.shelfGrid,.recap,.rays,.controls,.altPaint,.secondary,.desk)'))
   panel.append(extras)
  }
+ if(!room&&!draftPaint){
+  dock.insertAdjacentHTML('afterbegin',hopButton(-1))
+  dock.insertAdjacentHTML('beforeend',hopButton(1))
+ }
+ dock.classList.toggle('hops',!!dock.querySelector('.hop'))
  main.append(band,dock)
  if(band.children.length&&(!changed||band.classList.contains('studioBand'))){
   band.scrollLeft=old
@@ -1314,6 +1353,7 @@ const app=document.querySelector             ('#app') ,dlg=document.querySelecto
 const ico={
  save:'M3 3H17L21 7V21H3ZM7 3V10H16V3M7 21V14H17V21',
  bulb:'M9 18H15M10 21H14M8 15C8 12 5 12 5 8A7 7 0 0 1 19 8C19 12 16 12 16 15Z',
+ next:'M9 5L16 12L9 19',
  menu:'M4 6H20M4 12H20M4 18H20',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',
  pipette:'M3 21l4-1L19 8l-3-3L4 17zM12 5l7 7M16 5l2-2q3-2 4 2l-3 3',
  restart:"M4 10a8.5 8.5 0 1 1 1.8 7M4 4v6h6", fit:"M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6 M8 8h8v8H8z",move:"M12 2V22M2 12H22M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4", 
@@ -1478,7 +1518,7 @@ function mount(image=l.svg){
  previousProgress=-1
  app.innerHTML=`<header><div class="top">${btn('title',logo+'<span>Le Tableau maudit</span>','brand',false,'Le Tableau maudit')}${scoreBadge(a)}<nav>${btn('backup','<span id="saveStatus">'+saveLabel()+'</span><b>⇩</b>','nav saveBtn',false,'Ma sauvegarde')}${btn('gallery',icon('gallery')+'<span>Enquêtes</span>','nav',false,'Choisir une enquête')}${btn('restart',icon('restart')+'<span>Recommencer</span>','nav',false,'Recommencer le niveau')}${btn('book',icon('book')+'<span>Carnet</span>','nav notebook',false,'Carnet')}</nav></div></header>
  <main><div class="easel"><div class="frame"><div id="canvas" tabindex="0" role="group" aria-label="Le tableau. Utilise plus et moins pour zoomer et les touches fléchées pour te déplacer.">${image}</div></div>
- <div class="tools">${ib('out','minus','Réduire')}${btn('fit','100 %','scale',false,'Vue entière')}${ib('in','plus','Agrandir')}<i></i>${ib('fit','fit','Recadrer la toile')}${ib('full','expand','Plein écran')}${ib('studio','brush','Coloriage libre')}${ib('list','list','Mode texte')}</div></div>
+ <div class="tools">${ib('hop:-1','back','Énigme précédente')}${ib('hop:1','next','Énigme suivante')}<i></i>${ib('out','minus','Réduire')}${btn('fit','100 %','scale',false,'Vue entière')}${ib('in','plus','Agrandir')}<i></i>${ib('fit','fit','Recadrer la toile')}${ib('full','expand','Plein écran')}${ib('studio','brush','Coloriage libre')}${ib('list','list','Mode texte')}</div></div>
  <aside><div id="panel"></div></aside></main><div id="warning"></div>`
  const svg=art()
  svg.classList.add('art');svg.setAttribute('aria-hidden','true')
@@ -1781,7 +1821,7 @@ function panel(){
  const custom=canvasCount(a)
  if(a.active==='room')return hub()
  const nav=join([...paths,'decor'],id=>trail(id,true))
- return `<div class="heading">${btn('room',icon('back')+'<span>Retour</span>','back',false,'Tout le tableau')}<h2>${d&&a.free?'Coloriage libre':s?.kind==='verdict'?labels.chest:s?.title||labels[a.active]}</h2>${s?.kind==='paint'?'<b>'+painted(s.zones)+'/'+s.zones.length+'</b>':d&&a.free?'<b>'+custom+'/'+total+'</b>':d?'<b>'+decor().filter(z=>a.colors[z.id]).length+'/'+decor().length+'</b>':''}
+ return `<div class="heading">${btn('room',icon('back')+'<span>Retour</span>','back',false,'Tout le tableau')}<h2>${d&&a.free?'Coloriage libre':d?labels[a.active]:stageTitle(s?.kind==='verdict'?labels.chest:s?.title||labels[a.active])}</h2>${s?.kind==='paint'?'<b>'+painted(s.zones)+'/'+s.zones.length+'</b>':d&&a.free?'<b>'+custom+'/'+total+'</b>':d?'<b>'+decor().filter(z=>a.colors[z.id]).length+'/'+decor().length+'</b>':''}
  ${s&&!end?btn('clues',icon('book')+'Règles','clue')+hintButton():''}</div>
  ${d&&resumeScene?btn('resume',icon('back')+'Reprendre la piste','secondary'):''}
  ${deskTools()}${message?'<div class="'+(error?'warn':'notice')+'">'+message+'</div>':''}

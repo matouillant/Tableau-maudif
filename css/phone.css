@@ -262,3 +262,27 @@ dialog:has(.phoneZoom) h3{font-size:1.15rem}
 #app.phone.fitted:not(.reading)[data-density="3"] #panel .suspects button{min-height:40px;padding:1px 2px;gap:0;font-size:.82rem}
 #app.phone.fitted:not(.reading)[data-density="3"] #panel :is(.sources,.sketchLog,.swatchRows){font-size:.8rem}
 #app.phone.fitted:not(.reading)[data-density="3"] #panel .spectrum{width:min(100%,220px)}
+/* Le titre d’une énigme ouvre la liste des énigmes du tableau. */
+.stageTitle{font:inherit;color:inherit;letter-spacing:inherit;text-align:left;justify-content:flex-start;gap:5px;padding:0;min-height:44px;background:none}
+#app .heading .stageTitle{flex-shrink:1;min-width:0;padding:0}
+.phoneTop .stageTitle{flex:0 1 auto;min-width:0;display:inline-flex;vertical-align:middle}
+#app .stageTitle .icon{display:block;width:17px;height:17px;flex:none;opacity:.75}
+.stageList{display:grid;gap:7px;margin-bottom:10px}
+.stageList .trail{display:flex;align-items:center;text-align:left;gap:11px;padding:3px 12px 3px 7px;min-height:48px}
+.stageList .trail span:not(.peek){margin-right:auto;font-size:1rem;line-height:1.15}
+.stageList .trail>.icon{display:none}
+.stageList .trail .pic{width:38px;height:38px}
+.stageList .peek{width:42px;height:42px}
+.stageList .trail.active,.stageList .trail.current{border-color:#24584e;box-shadow:inset 0 0 0 1.5px #24584e;background:#e8f1e4}
+/* Flèches précédent et suivant, aux deux bouts de la barre du bas. */
+.phoneDock .hop{flex:none;width:38px;min-width:38px;padding:0;border-color:transparent;background:none;color:var(--green)}
+.phoneDock .hop .icon{width:25px;height:25px}
+.phoneDock.hops{padding-inline:4px}
+.phoneDock.hops #readPanel{flex-direction:column;font-size:.81rem;gap:0}
+.phoneDock.hops #readPanel .icon{width:19px;height:19px}
+.phoneDock.hops button.primary{max-width:none;min-width:0}
+#app:is([data-scene=room],[data-scene=decor],[data-scene=paint9]) .tools :is([data-a^="hop:"],[data-a="hop:1"] + i){display:none}
+@media(max-width:365px){
+ .phoneDock .hop{width:32px;min-width:32px}
+ .phoneDock.hops button.primary{font-size:.95rem;padding:0 3px}
+}
