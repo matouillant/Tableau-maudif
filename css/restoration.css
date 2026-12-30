@@ -1,0 +1,95 @@
+/* Le cabinet des cinq sceaux */
+#exposition{--gold:#ffdf9c;--ivory:#fff6dd;padding:0;max-width:none;max-height:none;width:100%;height:100dvh;inset:0;margin:auto;background:radial-gradient(ellipse at 32% 30%,#31504c 0,#163633 45%,#10201f 95%);color:var(--ivory);border:none;border-radius:0;overscroll-behavior:contain}
+#exposition::backdrop{background:#10201f}
+#exposition[open]{display:flex;align-items:safe center;justify-content:center;overflow:auto}
+#exposition>*{margin:0}
+#exposition>.ib{position:fixed;top:max(env(safe-area-inset-top),12px);right:max(env(safe-area-inset-right),14px);border:1px solid #ffdfa066;background:#112826e8;border-radius:50%;z-index:5;color:var(--ivory)}
+#exposition button:focus-visible,#exposition input:focus-visible{outline:3px solid #ffdf9c;outline-offset:2px}
+#exposition button:hover:not(:disabled){filter:brightness(1.13);background-color:#ffecd920}
+#exposition .unveil,#exposition .cabinet{display:grid;grid-template-columns:auto minmax(0,395px);align-items:center;gap:clamp(24px,5vw,88px);padding:22px max(5vw,55px);max-width:100%}
+#exposition .letter{max-width:410px;line-height:1.55;min-width:0}
+#exposition .letter p{color:#f6eedb;margin:0;font-size:1.04rem}
+#exposition h2{color:var(--ivory);font:700 clamp(32px,3.8vw,52px)/1.01 Fraunces,Georgia,serif;letter-spacing:-.03em;margin:24px 0 16px}
+#exposition .letter small{font-size:.77rem;letter-spacing:.14em;text-transform:uppercase;font-weight:bold;color:var(--gold)}
+#exposition .emblem{display:flex;align-items:center;gap:1em}
+#exposition .emblem strong{display:block;color:#ffefc7;font:700 1.33rem Fraunces,serif}
+.seal{width:64px;height:auto;display:inline-block;flex:none;filter:drop-shadow(0 3px 2px #1f120f2e)}
+#exposition .emblem .seal{width:83px}
+#exposition .diptych{width:min(46vw,calc((100dvh - 128px)*.76923));margin:0 auto}
+.printFrame{padding:10px;border:2px solid #9a5c30;outline:1px solid #ffe4a6;box-shadow:0 12px 40px #041815aa,inset 0 0 0 2px #fae3aa,inset 0 0 0 5px #935c32;background:linear-gradient(120deg,#6e3c21,#ffdc90,#c17b39,#e7bd72,#7e4526);border-radius:5px}
+.comparison{position:relative;overflow:hidden;aspect-ratio:10/13;background:#fff9ed;box-shadow:0 0 0 2px #633e29}
+.comparison img,.comparison input{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;object-fit:contain;pointer-events:none;user-select:none}
+.comparison .finalPrint{clip-path:inset(0 calc(100% - var(--seam)) 0 0);background:#fffaf0}
+.comparison input{opacity:0;pointer-events:auto;cursor:ew-resize;touch-action:pan-y;padding:0}
+.comparison:focus-within{outline:4px solid #ffda7c}
+.comparison i{position:absolute;left:var(--seam);top:0;bottom:0;background:#fff4ce;width:3px;box-shadow:0 0 7px #382612;pointer-events:none}
+.comparison i:after{content:"‹  ›";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#213931;color:#ffe1a3;font:bold 22px/36px Georgia;text-align:center;width:36px;border:2px solid #ffe4a0}
+.printControls{display:flex;gap:4px;justify-content:center;margin:14px auto 0}
+#exposition .printControls button{border-radius:50px;padding:4px 16px;min-height:42px}
+#exposition button[aria-pressed=true]{background:#ffe5a8;color:#21332d}
+#exposition .awardStats{color:var(--gold);font-weight:bold;border-block:1px solid #ddbd744a;margin:22px 0;padding:13px 0}
+.printActions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#exposition .goldBtn,#exposition .glassBtn{border:1px solid #e8cf8e87;border-radius:11px;font-size:.95rem;line-height:1.25}
+#exposition .glassBtn{padding:8px 5px}
+#exposition .goldBtn{background:linear-gradient(110deg,#fbd994,#ffe7b0,#f1c47b);color:#293a30;grid-column:1/-1;min-height:49px}
+#exposition .backShow{font-size:.91rem;padding:5px}
+.savedPrint{font-size:.84rem;display:block;text-align:center;color:#ffe8b5}
+#exposition .roseWindow{width:min(41vw,73dvh);filter:drop-shadow(0 12px 36px #07161488)}
+#exposition .cabinet{grid-template-columns:auto minmax(0,465px)}
+#exposition .cabinet .letter{max-width:465px}
+#exposition blockquote{margin:16px 0 0;font:italic 1.2rem/1.36 Georgia,serif;color:#ffebbe}
+#exposition blockquote em{font:1.7rem Caveat,cursive}
+#exposition .legend{font-size:.9rem;margin:10px 0 22px}
+.cabinetRow{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:18px}
+.cabinetRow .token{padding:4px 0;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:.75rem}
+.cabinetRow .seal{max-width:91%}
+.treasureBar,.awardLink{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(118deg,#244940,#153932);color:#ffebbb;gap:10px;border:1px solid #967139;box-shadow:inset 0 0 0 3px #264137,inset 0 0 0 4px #ddb57663;text-align:left;width:100%;padding:11px 22px;margin-top:18px}
+.treasureBar strong{font:700 1.32rem Fraunces,Georgia,serif}
+.treasureBar small,.awardLink small{display:block;font:600 .85rem Nunito,sans-serif;color:#f8ecd5}
+.sealRow{display:flex;align-items:center;gap:10px}
+.treasureBar .seal{width:46px}
+.awardLink{justify-content:flex-start;font-size:1.06em;gap:12px;padding:12px 16px;margin:6px 0}
+.awardLink .seal{width:48px}
+@media(max-width:850px) and (orientation:portrait), (max-width:640px){
+ #exposition .unveil,#exposition .cabinet{display:flex;flex-direction:column;gap:14px;width:100%;padding:max(15px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom))}
+ #exposition .diptych{width:min(80vw,38dvh,410px)}
+ #exposition .printFrame{padding:7px}
+ #exposition .printControls{margin-top:7px;gap:0}
+ #exposition .printControls button{font-size:.89rem;min-height:38px;padding:4px 11px}
+ #exposition .letter{width:100%;line-height:1.34}
+ #exposition .letter p{font-size:.92rem}
+ #exposition .letter small{font-size:.65rem}
+ #exposition .emblem .seal{width:51px}
+ #exposition .emblem strong{font-size:1.14rem}
+ #exposition h2{font-size:1.58rem;margin:9px 0 6px}
+ #exposition .awardStats{font-size:.93rem;margin:12px 0;padding:8px 0}
+ #exposition .printActions{gap:6px}
+ #exposition .glassBtn,#exposition .goldBtn{font-size:.88rem}
+ #exposition .roseWindow{width:min(36dvh,74vw)}
+ #exposition .cabinet .token{font-size:clamp(.53rem,2.4vw,.78rem)}
+ #exposition>.ib{min-width:38px;min-height:38px;right:6px;top:8px}
+ .treasureBar{padding:12px;gap:5px;margin-top:12px}
+ .sealRow{gap:1px}
+ .treasureBar .seal{width:min(9vw,44px)}
+ .treasureBar strong{font-size:1rem}
+ .treasureBar small{font-size:.73rem}
+}
+@media(max-height:520px) and (min-width:641px){
+ #exposition .diptych{width:31vw}
+ #exposition .unveil,#exposition .cabinet{padding:16px 50px 16px 18px;gap:26px}
+ #exposition h2{font-size:1.54rem;margin:6px 0}
+ #exposition .emblem .seal{width:42px}
+ #exposition .awardStats{margin:8px 0;padding:6px 0}
+ #exposition .letter p{font-size:.88rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ .emblem .seal,.roseWindow{animation:setSeal .65s ease-out both}
+ @keyframes setSeal{from{transform:translateY(-8px) rotate(-12deg) scale(.8);opacity:0}}
+}
+.laurelNote{display:flex;flex-direction:column;align-items:center;color:#305d4b;text-align:center;padding:7px 10px;background:#edf2df;gap:6px;border-radius:12px}
+.laurelNote button{font-size:.86rem}
+.laurelNote .seal{width:63px}
+@media(prefers-reduced-motion:no-preference){
+ .awakening{animation:openEye 1.5s ease both;transform-box:fill-box;transform-origin:center}
+ @keyframes openEye{0%,55%{transform:scaleY(0)}85%{transform:scaleY(1.2)}100%{transform:scaleY(1)}}
+}
