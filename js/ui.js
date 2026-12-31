@@ -1,13 +1,14 @@
-import {cases,range,scene,locate} from './cases.js?v=26'
-import {pigments,rooms} from './toiles.js?v=26'
-import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js?v=26'
-import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js?v=26'
-import {startScreen,titleTools} from './title.js?v=26'
-import {litSigns,braceletInks,panelNumber,knots} from './deductions.js?v=26'
-import {prizeAt,crownReady} from './prizes.js?v=26'
-import {pack,unpack} from './saves.js?v=26'
-import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js?v=26'
-import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js?v=26'
+import {contradiction} from './retours.js?v=27'
+import {cases,range,scene,locate} from './cases.js?v=27'
+import {pigments,rooms} from './toiles.js?v=27'
+import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js?v=27'
+import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js?v=27'
+import {startScreen,titleTools} from './title.js?v=27'
+import {litSigns,braceletInks,panelNumber,knots} from './deductions.js?v=27'
+import {prizeAt,crownReady} from './prizes.js?v=27'
+import {pack,unpack} from './saves.js?v=27'
+import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js?v=27'
+import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js?v=27'
 export function launch(catalogue,booksArt){
 // plans
 
@@ -77,7 +78,7 @@ function paintEvidence(t,p){
   case 'mix':return recipes
   case 'rope':return recipes+'<div class="recap">'+join(sockets,(v,k)=>'<span>'+bubble(ropeTint(painting(),k))+'Cordon '+(k+1)+' · '+(p[k]&&p[k+1]?hue(ropeTint(painting(),k)):'—')+'</span>')+'</div>'
   case 'portrait':
-   return '<div class="sketchLog"><small>Esquisses</small><small>Bien placées</small><small>Mal placées</small>'+join(portraitTries,([guess,a,b])=>'<span>'+join(Array.from(guess,Number),v=>'<i>'+bubble(v)+'<small>'+hue(v)+'</small></i>')+'</span><b>'+a+'</b><b>'+b+'</b>')+'</div>'
+   return '<div class="sketchLog"><span class="sketchHead"><small>Fond</small><small>Cheveux</small><small>Visage</small><small>Vêtement</small></span><small>Bien placées</small><small>Mal placées</small>'+join(portraitTries,([guess,a,b])=>'<span>'+join(Array.from(guess,Number),v=>'<i>'+bubble(v)+'<small>'+hue(v)+'</small></i>')+'</span><b>'+a+'</b><b>'+b+'</b>')+'</div>'
   case 'wheel':case 'turn':case 'negative':return colorCompass()
   case 'messenger':
    return '<div class="pigWheel">'+join([5,1,6,2,4,3],(v,i)=>(i===4?'<b>↻ +1</b>':'')+dropName(v))+'</div>'
@@ -193,8 +194,7 @@ function fileAct(op       ,v       ){
    else{
     g.layers[n]=playInk(part,k,ink,t.mode)
     if(n===2&&ink>0){
-     const next=g.layers[n].findIndex((v,i)=>!v&&i>k)
-     if(g.layers[n].includes(0))evidenceTab=next<0?g.layers[n].indexOf(0):next
+     if(g.layers[n].includes(0))evidenceTab=g.layers[n].indexOf(0)
      byId('panel').scrollTop=0
     }
     if(t.mode==='mix'&&g.layers[n][k]===part[k]&&ink>0)notice='Deux filtres au maximum. Retouche avec un pigment déjà posé pour le retirer.'
@@ -205,7 +205,7 @@ function fileAct(op       ,v       ){
    const result=grade(j,g,n)
    if(result==='incomplete')return
    if(result==='wrong'){
-    notice='Une ou plusieurs teintes contredisent les indices. Ton coloriage reste en place. +1 erreur.'
+    notice=contradiction(j,n,part,hue)+' Ton coloriage reste en place. +1 erreur.'
     break
    }
    undoPaint=[];ink=0;delete g.revised;byId('panel').scrollTop=0
@@ -509,7 +509,7 @@ function liveClues(s     ){
  if(s.id==='lamp')return lampRays()
  if(s.id==='pins')return '<div class="sources">'+join(l.names,(name,i)=>{
   const v=a.colors['D'+(i+1)]
-  return '<span>'+bubble(v)+name+' · '+(v?'place '+(l.seats.indexOf(v)+1):'—')+'</span>'
+  return '<span>'+bubble(v)+name+' · '+(v?hue(v):'—')+'</span>'
  })+'</div>'
  if(s.id==='patch'&&!sim)return btn('strokeMode',toolMode==='line'?'Trait actif · revenir au déplacement':'Peindre en glissant',toolMode==='line'?'primary':'secondary')
  if(s.id==='vials')return btn('tracing',tracingGlass?'Masquer les points':'Afficher les cinq points','traceToggle')
@@ -541,7 +541,12 @@ function evidenceAction(op       ,v       ){
  case 'proofInk':
   if(proofPair.length===2)proofPair=[]
   proofPair.push(n);break
- case 'clearPair':proofPair=[];break
+ case 'clearPair':proofPair=[];for(const k of range(6))memoMarks.delete('vit'+k);break
+ case 'pane':{
+  const used=range(6).filter(k=>memoMarks.has('vit'+k))
+  if(!memoMarks.has('vit'+v)&&used.length===2)for(const k of used)memoMarks.delete('vit'+k)
+  toggle('vit'+v);proofPair=[];break
+ }
  case 'anchorVase':scratchKey=scratchKey===v?'':v;if(scratchKey&&painting().layers[0][n])paintPointer=disc.indexOf(painting().layers[0][n]);break
  default:return false
  }
@@ -567,13 +572,9 @@ function earlyDrawing(s      ){
     if(a.colors[z.id]===3)out+='<rect x="'+(z.x-20)+'" y="426" width="40" height="52" stroke="none" fill="'+dryInk(3)+'"/>'
    }
   }
-  if(id==='pins')out+=join(l.names,(_,i)=>{
-   const v=a.colors['D'+(i+1)]
-   return v?dotInk(462+211*i,310,v,18,String(l.seats.indexOf(v)+1)):''
-  })
   if(id==='verdict'&&!salonMissing(a).length){
    out+='<rect x="719" y="674" width="264" height="94" rx="20" fill="#573e32" stroke="#ba8548" stroke-width="6"/>'
-  out+=join(litSigns(l.orderMarks,a.colors),({key},i)=>paintCommand('notch:'+i,dotInk(766+85*i,720,a.digits[i],35,String(a.digits[i]||signRune['ABC'.indexOf(key)]))))
+  out+=join(range(3),i=>paintCommand('notch:'+i,dotInk(766+85*i,720,a.digits[i],35,String(a.digits[i]||'?'))))
    out+=join(l.names,(name,i)=>{
     const x=766+85*i,y=829
     const portrait=art().querySelectorAll('[data-object="portraits"]>g')[i]?.cloneNode(true)              
@@ -631,7 +632,7 @@ function workshop(t    ,g    ){
  case 'wheel':return '<details class="proofBook"><summary>Choisir un vase pour voir où mène sa flèche</summary><div class="chips">'+join(t.keys,(key,i)=>btn('anchorVase:'+i,bubble(v[i])+key,scratchKey===String(i)?'on':''))+'</div></details>'
  case 'turn':return btn('rotateFrame','Tourner le calque ↻ · '+wheelTurn*90+'°','secondary')+'<div class="sources">'+join(t.keys,(key,i)=>'<span>'+key+' · '+chip(c[3][(i+4-wheelTurn)%4])+'</span>')+'</div>'
  case 'portrait':return '<div class="chips">'+join(range(4),i=>btn('compare:'+i,'Calque '+(i+1),memoMarks.has(String(i))?'on':''))+'</div><small>Compare deux essais sur le portrait. Les motifs superposés sont des repères.</small><details class="proofBook"><summary>Barrer des couleurs par zone</summary>'+join(t.keys,(key,k)=>'<b>'+key+'</b><div class="chips">'+join(disc,n=>pen('x'+k+n,chip(n)))+'</div>')+'</details>'
- case 'calls':return '<small>Un fil relie deux voix du même camp, un double fil relie deux camps opposés, selon tes hypothèses.</small>'
+ case 'calls':return v.some(Boolean)?'<small>Les fils traduisent les phrases des voix peintes. Fil plein : même camp. Fil creux : camps opposés. Le fil a la couleur de la voix qui parle.</small>':''
  default:return ''
  }
 }
@@ -712,6 +713,7 @@ function lateDrawing(){
     if((p[k]===1)!==(k===3))out+=inkPath(path,0,3)
    })
   }
+  if(active(5)&&!g.solved[5])out+=join([[205,78],[309,120],[196,184],[142,146],[273,232]],([x,y],k)=>'<g class="landmark">'+dotInk(x,y,0,14,String(k+1))+'</g>')
   if(active(5)&&lastTouch){
    const k=+lastTouch.slice(1)
    for(const node of art().querySelectorAll            ('[data-ink^="g"]')){
@@ -725,9 +727,9 @@ function lateDrawing(){
 }
 function methodTip(j       ,i       ){
  return [
- ['La chaîne peut se lire dans un sens ou dans l’autre. Cléo doit rester à droite de Basile et Victor sur une place impaire. Essaie les deux sens.','Deux paires occupent déjà quatre lampes. Le mélange qui ne sert qu’une fois se trouve sur la lampe isolée.','Les nœuds donnent un numéro, la lumière désigne un autre masque, et le fauteuil dépend de Victor. Lis chaque source séparément.','Mets de côté le billet qui finit par Ciel. Intercale une boucle avant ce dernier billet.','Compare les deux paires de pans identiques. Les cordes 4 et 5 ont autant de nœuds. Leur total doit faire avancer le pan 5 d’un cran après les tours complets.','Lis les masques de droite à gauche puis déplace la frise. Chaque lampe Pêche vaut un seul cran.'],
+ ['La chaîne peut se lire dans un sens ou dans l’autre. Cléo doit rester à droite de Basile et Victor sur une place impaire. Essaie les deux sens.','Deux paires occupent déjà quatre lampes. Le mélange qui ne sert qu’une fois se trouve sur la lampe isolée.','Les nœuds donnent un numéro, la lumière désigne un autre masque, et le fauteuil dépend de Victor. Lis chaque source séparément.','Mets de côté le billet qui finit par Ciel. Intercale une boucle avant ce dernier billet.','Compare les deux paires de pans identiques. Les cordes D et E ont autant de nœuds. Leur total doit faire avancer le pan 5 d’un cran après les tours complets.','Lis les masques de droite à gauche puis déplace la frise. Chaque lampe Pêche vaut un seul cran.'],
  ['Le cœur précède immédiatement l’étoile. Sur le cercle, une seule frontière passe du froid au chaud dans ce sens.','Le Miel ne peut être ni au milieu ni aux extrémités. Utilise ensuite le cœur pour trancher.','Repère la couleur du premier poteau. Sélectionne les vases des deux motifs de cette couleur puis relève le nom dans le catalogue.','Le cordon Sauge est à un bout et Pêche passe avant Lilas. Il reste deux ordres possibles. Pour chacun, cherche la couleur de la première boule.','Compare les motifs à la verrière. Sur le cercle, les opposés sont séparés par trois intervalles.','Après un quart de tour horaire, le bas gauche devient le haut gauche. Avance les teintes seulement après la rotation.','Si Fraise et Sauge étaient présentes, le premier essai exclurait Pêche et Lilas. Le deuxième ne pourrait alors pas contenir trois bonnes couleurs.'],
- ['La clé ronde de Hugo doit laisser une clé deux numéros plus bas. Puis retire ces deux clés avant de former la somme de neuf.','Si les deux valises de droite sont Ciel, aucun sommet ne peut être la valise 1 et elle ne peut compléter aucune paire Miel. Que lui reste-t-il ?','Compare d’abord les appels à la plaque. Parmi ceux de la bonne couleur, élimine la mauvaise famille de valise. La clé donne le dernier critère.','Après 2 h, le saut de 6 h est imposé. Cherche ensuite comment atteindre le quatrième arrêt à temps.','A est sincère dans les deux cas possibles de B et C. F suit A. Compare alors D à C pour évaluer la phrase de E.','La teinte répétée ne peut aller ni sur le ciel, ni sur le disque, ni sur la montagne. Deux surfaces restent disponibles.','Lis la valise de Diane, la dernière patte du chat et la zone de la fenêtre dont le rang est le nombre de menteurs.','Les lettres suivent la chronologie de la ronde. B correspond au deuxième arrêt. Si B ment, fais un demi-tour sur le cercle.']
+ ['La clé ronde de Hugo doit laisser une clé deux numéros plus bas. Puis retire ces deux clés avant de former la somme de neuf.','Si les deux valises de droite sont Ciel, aucun sommet ne peut être la valise 1 et elle ne peut compléter aucune paire Miel. Que lui reste-t-il ?','Compare d’abord les appels à la plaque. Parmi ceux de la bonne couleur, élimine la mauvaise famille de valise. La clé donne le dernier critère.','Après 2 h, le saut de 6 h est imposé. Cherche ensuite comment atteindre le quatrième arrêt à temps.','A est sincère dans les deux cas possibles de B et C. F suit A. Compare alors D à C pour évaluer la phrase de E.','La teinte répétée ne peut aller ni sur le fond, ni sur le disque, ni sur la montagne. Deux surfaces restent disponibles.','Lis la valise de Diane, la dernière patte du chat et la zone de la fenêtre dont le rang est le nombre de menteurs.','Les lettres suivent la chronologie de la ronde. B correspond au deuxième arrêt. Si B ment, fais un demi-tour sur le cercle.']
  ][j][i]
 }
 
@@ -878,7 +880,7 @@ function deskAction(op       ,v       ){
  return false
 }
 function ropesDiagram(p         ){
- return '<div class="knots">'+join(knots(p),(n,i)=>btn('touch:f'+i,'<b>'+(i+1)+' → '+((i+1)%5+1)+'</b><span>'+['○ ○','● ○','● ●'][n]+'</span>','',painting().step!==4||painting().solved[4],'Corde '+(i+1)+' · '+n+' nœud(s)'))+'</div><small>Trois touches annulent leurs effets. Compte seulement les nœuds pleins.</small>'
+ return '<div class="knots">'+join(knots(p),(n,i)=>btn('touch:f'+i,'<b>'+letters5[i]+'</b><span>'+['○ ○','● ○','● ●'][n]+'</span>','',painting().step!==4||painting().solved[4],'Corde '+letters5[i]+' · '+n+' nœud(s)'))+'</div><small>● nœud fait · ○ nœud vide. Compte seulement les nœuds pleins.</small>'
 }
 
 // restoration
@@ -1331,13 +1333,15 @@ function fitPhone(){
  const bars=()=>['.phoneTop','.phonePots','.phoneDock'].reduce((sum,k)=>sum+(main.querySelector             (k)?.offsetHeight||0),0)
  const width=main.clientWidth,shape=box[3]/box[2]
  const ideal=Math.min(width*Math.max(.63,Math.min(1.3,shape+.12)),innerHeight*.6)
- const least=Math.max(130*scale,Math.min(width*shape+8,width*.5,innerHeight*.32))
- const good=Math.max(least,Math.min(ideal*.7,width*shape))
+ let least=Math.max(130*scale,Math.min(width*shape+8,width*.5,innerHeight*.32))
+ const steady=fileIndex>=0&&painting().step===2
+ if(steady&&fileIndex===2)least*=.72
+ const good=steady?least:Math.max(least,Math.min(ideal*.7,width*shape))
  const wasReading=reading
  app.classList.remove('reading')
  extras.style.display='none';panel.style.height='auto';panel.style.maxHeight='none'
  let height=0
- for(const density of ['0','1','2','3']){
+ for(const density of steady?['2','3']:['0','1','2','3']){
   app.dataset.density=density
   height=main.clientHeight-(bars()+panel.offsetHeight)*scale
   if(height>=(density<'2'?good:least))break
@@ -1346,12 +1350,15 @@ function fitPhone(){
  if(least-height>200*scale){app.dataset.density='1';height=ideal*.7}
  extras.style.display=panel.style.height=panel.style.maxHeight=''
  app.classList.toggle('reading',wasReading)
- app.style.setProperty('--fit',Math.floor(Math.max(least,Math.min(ideal,height)))+'px')
+ app.style.setProperty('--fit',Math.floor(steady?least:Math.max(least,Math.min(ideal,height)))+'px')
 }
 
 // guides
 // Les exemples sont de petites situations indépendantes. Ils ne lisent jamais la cible.
 const lessons={
+ lamp:['Peindre un numéro','X + Y = 3 | X •1   Y •2','Chaque pot porte un numéro. Si X et Y font 3 et que X est plus petit, peins X avec le pot 1 et Y avec le pot 2.'],
+ books:['Comparer deux rangées','•1 •2 •3 | •2 ? ?','Une couleur ne revient ni dans une même collection, ni au même rang dans une autre. Ici, la place sous Ciel ne peut donc pas être Ciel.'],
+ pins:['Lire une position','•3 •1 •2','Sauge est à gauche de Ciel, sans le toucher. Sauge et Fraise sont côte à côte. Choisis un pot, puis touche une broche.'],
  chest:['Compter sur une couleur','•1 ★   •2 ★   •1 ★','Deux étoiles ont un fond Fraise. Choisis le pot 2 et touche l’encoche étoile. Le chiffre du pot indique combien de motifs tu as comptés.'],
  clock:['Un saut sur le cadran','3 h •4 +'+hours[4]+' h → '+(3+hours[4])+' h','Un pot de 5 h peint cinq intervalles du cadran. Depuis 3 h, son arc se termine à 8 h. Survoler 5 h est permis.'],
  orbits:['Comparer deux lignes','X Y   •3 •4 | X Z   •2 •3','La planète X figure sur les deux lignes. Seule Sauge figure dans les deux palettes.'],
@@ -1383,7 +1390,7 @@ const lessons={
 function lessonId(){
  const t=liveStage()
  if(!t)return ''
- if(fileIndex<0&&!l.lock)return t.kind==='verdict'&&!salonMissing(a).length?'chest':''
+ if(fileIndex<0&&!l.lock)return t.kind==='verdict'?salonMissing(a).length?'':'chest':lessons[t.id]?t.id:''
  if(fileIndex<0)return t.id
  if(t.mode==='paint')return fileIndex===1?'glass':'luggage'
  return fileIndex===2&&t.mode==='clock'?'round':t.mode
@@ -1440,15 +1447,17 @@ function lensDialArt(){
  })+paintCommand('dial',dotInk(x,y,4,42,'↻'))
 }
 function pullCords(p         ){
- return '<div class="pulls">'+join(knots(p),(count,i)=>{
+ const goal=liveStage().target
+ const row=(name,values)=>'<b>'+name+'</b>'+join(values,(n,i)=>'<span class="'+(name==='Maintenant'&&n===goal[i]?'match':'')+'" title="Pan '+(i+1)+' · '+(n?hue(n):'blanc')+'">'+bubble(n)+'</span>')
+ return '<div class="clothRows"><b>Pan</b>'+join(goal,(_,i)=>'<b>'+(i+1)+'</b>')+row('Maintenant',p)+row('Objectif',goal)+'</div><div class="pulls">'+join(knots(p),(count,i)=>{
   const next=playInk(p,i,0,'fold'),k=(i+1)%5
-  return btn('touch:f'+i,'<b>'+(i+1)+' · '+(k+1)+'</b><span>'+bubble(next[i])+bubble(next[k])+'</span><small>'+['○ ○','● ○','● ●'][count]+'</small>','pullCord',false,'Corde '+(i+1)+' · après la traction '+[next[i],next[k]].map(x=>x?hue(x):'blanc').join(' et '))
- })+'</div><small>Les pastilles montrent le résultat du prochain geste. Trois tractions remettent les nœuds à zéro.</small>'
+  return btn('touch:f'+i,'<b>'+letters5[i]+'</b><small class="pullsOn">pans '+(i+1)+' et '+(k+1)+'</small><span>→'+bubble(next[i])+bubble(next[k])+'</span><small>'+['○ ○','● ○','● ●'][count]+'</small>','pullCord',false,'Corde '+letters5[i]+' · pans '+(i+1)+' et '+(k+1)+' · après la traction '+[next[i],next[k]].map(x=>x?hue(x):'blanc').join(' et '))
+ })+'</div><small>La flèche → annonce les deux pans après la traction. Chaque traction fait un nœud ●. À la troisième, la corde revient à zéro.</small>'
 }
 function curtainArt(p         ){
  return join(knots(p),(n,i)=>{
   const x=[68,207,425,793,932][i],y=[387,139,145,139,387][i]
-  return paintCommand('touch:f'+i,'<g transform="translate('+x+' '+y+')"><path d="M0 -42 V58" stroke="#80512f" stroke-width="14"/><path d="M0 -42 V58" stroke="#efd196" stroke-width="7" stroke-dasharray="7 3"/><path d="M0 37Q-30 47 -39 106Q0 130 39 106Q30 47 0 37" fill="#f3c76f" stroke="#653928" stroke-width="5"/>'+dotInk(0,0,n?4:0,13)+dotInk(0,29,n>1?4:0,13)+textMark(0,84,String(i+1),34)+'<rect x="-47" y="-35" width="94" height="155" rx="30" fill="transparent" opacity="0"/></g>')
+  return paintCommand('touch:f'+i,'<g transform="translate('+x+' '+y+')"><path d="M0 -42 V58" stroke="#80512f" stroke-width="14"/><path d="M0 -42 V58" stroke="#efd196" stroke-width="7" stroke-dasharray="7 3"/><path d="M0 37Q-30 47 -39 106Q0 130 39 106Q30 47 0 37" fill="#f3c76f" stroke="#653928" stroke-width="5"/>'+dotInk(0,0,n?4:0,13)+dotInk(0,29,n>1?4:0,13)+textMark(0,84,letters5[i],34)+'<rect x="-47" y="-35" width="94" height="155" rx="30" fill="transparent" opacity="0"/></g>')
  })
 }
 function mirrorRail(c           ){
@@ -1492,16 +1501,16 @@ function evidenceRow(label,values,keys=[]){
 }
 function crossPanel(t,g){
  const c=g.layers,mode=t.mode
- if(mode==='messenger')return '<div class="testimony"><span>'+bubble(2)+'Vrai · copie</span><span>'+bubble(1)+'Faux · inverse</span></div><small>Pars de la couleur de l’heure. Les pattes sont vues de face.</small>'+inkTracks(t,g)
+ if(mode==='messenger')return '<div class="testimony"><span>'+bubble(2)+'Vrai · copie</span><span>'+bubble(1)+'Faux · inverse</span></div><small>Pars de la couleur de l’heure. Gauche et droite sont celles de l’image.</small>'+inkTracks(t,g)
  if(g.step===2)return conclusionTabs(t,g)
  const k=evidenceTab,labels=t.keys
  const tabs='<div class="tabsInk">'+join(labels,(key,i)=>btn('evidenceTab:'+i,bubble(c[g.step][i])+key,i===k?'opened':'',false,key+' · Voir les preuves'))+'</div>'
  let clue=t.rules[k],body=''
  if(mode==='seal'){
-  const letters=[...'ABCDEF']
+  const letters=[...'ABCDEF'],t0=chapters[2][5].keys
   if(k===0)body=evidenceRow('Clés',c[0],c[0].map((n,i)=>(i+1)+' '+file().cast[pigments.indexOf(n)]))+evidenceRow('Valises',c[1])
   if(k===1)body=evidenceRow('Chat',c[7],letters)
-  if(k===2)body=evidenceRow('Appels',c[4],letters)+evidenceRow('Fenêtre',c[5],['1 Ciel','2 Disque','3 Mont','4 Neige','5 Colline'])
+  if(k===2)body=evidenceRow('Appels',c[4],letters)+evidenceRow('Fenêtre',c[5],t0.map((key,i)=>(i+1)+' '+key))
  }
  const allRules='<div class="overviewRules">'+join(labels,(label,i)=>{
   const rule=t.rules[i]
@@ -1653,29 +1662,32 @@ function salonFinal(){
  const missing=salonMissing(a)
  if(missing.length)return '<div class="need"><b>Indices à réunir</b>'+join(missing,id=>trail(step(id).object,true))+'</div>'
  const page=sealPage(),symbols=litSigns(l.orderMarks,a.colors)
- const tabs='<div class="caseTabs">'+join(['Le code','Le coupable'],(name,i)=>btn('dossier:'+i,(i+1)+' · '+name,i===page?'opened':''))+'</div>'
- const code='<div class="codeBook"><b>La lampe donne l’ordre des motifs.</b><div class="motifOrder">'+join(symbols,({mark,key,n},i)=>'<span>'+bubble(n,n)+' '+signRune['ABC'.indexOf(key)]+' '+mark+'</span>')+'</div>'+
+ const tabs='<div class="caseTabs">'+join(['Le code','Le coupable'],(name,i)=>btn('dossier:'+i,(i+1)+' · '+name+(!i&&!a.digits.includes(0)?' : '+a.digits.join('-'):''),i===page?'opened':''))+'</div>'
+ const code='<div class="codeBook"><b>La lampe donne l’ordre des motifs.</b><div class="motifOrder">'+join(symbols,({mark,key},i)=>'<span>'+(i?'→ ':'')+signRune['ABC'.indexOf(key)]+' '+mark+'</span>')+'</div>'+
  '<div class="codeWork"><div class="tinyQuilt">'+join(range(25),i=>{
   const id='P'+(Math.floor(i/5)+1)+(1+i%5),idx=l.orderMarks.findIndex(m=>l.marks[m].includes(id))
   return '<span style="background:'+dryInk(a.colors[id])+'" title="'+zone(id).label+' · '+hue(a.colors[id])+'">'+(idx<0?'':signRune[idx])+'</span>'
- })+'</div><div><b>Sur les cases Fraise</b><p>Compte les lunes, puis les fleurs, puis les étoiles. Ignore les cases bleues.</p>'+btn('quilt','Agrandir la mosaïque','secondary')+'</div></div>'+
- (has('code')?'<b>Code déjà peint · '+a.digits.join('')+'</b>':'<small>Choisis un nombre puis touche son emplacement sur le coffre.</small><div class="numberPots">'+join(range(5),i=>btn('countPot:'+(i+1),bubble(i+1,i+1),toolMode==='count'+(i+1)?'on':'',false,'Peindre le nombre '+(i+1)))+'</div><div class="notchKeys">'+join(symbols,({mark},i)=>btn('notch:'+i,mark+' · '+(a.digits[i]||'?'),pickZone==='notch'+i?'on':''))+'</div>')+'</div>'
- const seat='<div class="sealBook"><b>La caméra a filmé le bracelet du coupable.</b><p>Son numéro de place est celui du panneau où se trouve Céleste sur le vitrail.</p>'+
- '<div class="glassSeat">Vitrail · Céleste est dans le panneau <b>'+panelNumber(l,a)+'</b></div>'+
- '<div class="witness">'+join(l.seats,(n,i)=>'<span>Place '+(i+1)+inkWord(n)+'<b>'+l.names[a.places.indexOf(i+1)]+'</b></span>')+'</div>'+
- '<p>Choisis le bracelet de cette place et pose son sceau sur le portrait correspondant.</p>'+
+ })+'</div><div><b>Sur les cases Fraise</b><p>Compte chaque motif. Ignore les cases bleues. Garde l’ordre de la lampe pour remplir les trois encoches.</p>'+btn('quilt','Agrandir la mosaïque','secondary')+'</div></div>'+
+ (has('code')?'<b>Code déjà peint · '+a.digits.join('')+'</b>':'<small>Choisis un nombre puis touche son emplacement sur le coffre.</small><div class="numberPots">'+join(range(5),i=>btn('countPot:'+(i+1),bubble(i+1,i+1),toolMode==='count'+(i+1)?'on':'',false,'Peindre le nombre '+(i+1)))+'</div><div class="notchKeys">'+join(symbols,(_,i)=>btn('notch:'+i,['1re','2e','3e'][i]+' encoche · '+(a.digits[i]||'?'),pickZone==='notch'+i?'on':''))+'</div>')+'</div>'
+ const seat='<div class="sealBook"><b>Une caméra a filmé la main qui versait le poison. Elle portait un bracelet.</b><p>Cherche Céleste (C) sur le vitrail. Le numéro de son panneau est la place du coupable à table.</p>'+
+ '<div class="codeWork"><div class="tinyGlass">'+join(range(16),k=>{
+  const who=a.prints.indexOf(k),plan=scene(l.mural),side=(on,name)=>on?'border-'+name+'-width:3px;':''
+  return '<span style="'+side(k%4&&plan.room(k)!==plan.room(k-1),'left')+side(k>3&&plan.room(k)!==plan.room(k-4),'top')+(who<0?'':'background:'+dryInk(l.mural.inks[who]))+'"><small>'+(plan.room(k)+1)+'</small>'+(who<0?'':l.mural.cast[who][0])+'</span>'
+ })+'</div>'+
+ '<div class="witness">'+join(l.seats,(n,i)=>'<span>Place '+(i+1)+inkWord(n)+'</span>')+'</div></div>'+
+ '<p>Choisis le bracelet de cette place, puis la personne qui porte la broche assortie.</p>'+
  '<div class="waxRow">'+join([1,2,3],n=>btn('wax:'+n,inkWord(n),braceletInks[a.proof-1]===n?'on':''))+'</div>'+
- '<div class="waxRow">'+join(l.names,(name,i)=>btn('who:'+(i+1),name,a.who===i+1?'on':''))+'</div></div>'
+ '<div class="waxRow">'+join(l.names,(name,i)=>btn('who:'+(i+1),bubble(a.colors['D'+(i+1)])+name,a.who===i+1?'on':''))+'</div></div>'
  return '<section class="twoProofs phase'+page+'">'+tabs+code+seat+validation(step('verdict'))+'</section>'
 }
 function lensGuide(textMode        ){
  const coord=scene(l.mural).xy(a.prints[4])
- const ring='<section class="starLens"><div class="lensTurn"><b>1 · Comète en '+coord+'</b>'+btn('dial','↻ Tourner','secondary',false,'Tourner les quatre objets')+'</div>'+
+ const ring='<section class="starLens"><div class="lensTurn"><b>1 · Comète en '+coord+'</b>'+btn('dial','↻ Tourner','secondary',false,'Tourner les quatre objets')+'</div>'+(scene(l.mural).col(a.prints[4])===dialStart?'<strong class="wheelSet" role="status">✓ La fiole est à la bonne place.</strong>':'')+
  '<p>Place la fiole au numéro de la colonne de la comète. A = 1, B = 2, C = 3, D = 4.</p>'+
  '<div class="turnTable">'+join(range(4),i=>{
   const key=(i+7-dialStart)%4,n=a.colors[l.lock[key]]
   return '<div><b>'+(i+1)+'</b>'+pic(paths[key])+'<small>'+['Saut B','Planète B','Lanterne C','Fiole A ↑'][key]+'</small>'+inkWord(n)+'</div>'
- })+'</div><b>2 · Peins les lentilles 1 à 4.</b><p>Pour chaque objet, suis la flèche de sa couleur. Peins l’autre couleur au même numéro.</p>'+
+ })+'</div><b>2 · Peins les lentilles 1 à 4.</b><p>Ces paires sont aussi tes pots. Pour chaque objet, prends la couleur à l’autre bout de sa flèche et peins la lentille de même numéro.</p>'+
  '<div class="mirrorPairs">'+join(range(3),i=>'<div>'+[spectrum[i],spectrum[i+3]].map(n=>btn('pigment:'+n,inkWord(n),selectedInk()===n?'on':'')).join('<span aria-hidden="true">↔</span>')+'</div>')+'</div></section>'
  const list='<div class="rays">'+join(a.digits,(n,i)=>btn('lens:'+i,'Lentille '+(i+1)+' · '+(n?hue(n):'Vierge')))+'</div>'
  return ring+list+'<div class="row controls">'+btn('pigment:0',icon('erase')+'Gomme',selectedInk()===0?'sel':'')+btn('undo',icon('undo')+'Annuler','secondary',!historyStack.length)+'</div>'
@@ -1683,14 +1695,14 @@ function lensGuide(textMode        ){
 const endActions=[
  'Le coupable partageait la lumière de Victor. Retrouve son masque en peignant les trois parties du piano.',
  'Le voleur a laissé sa signature dans deux vases. Peins les quatre zones du tableau central pour l’identifier.',
- 'Les trois indices de l’enseigne désignent un seul voleur. Barre les innocents, puis peins les objets avec les couleurs de sa fiche.'
+ 'Trouve le voleur. Touche une ligne pour barrer un innocent, puis recopie les couleurs de la dernière fiche.'
 ]
 const endRules=[
- ['Compte tous les nœuds noirs. Le total est le numéro de l’étoile dont tu dois copier la couleur.',
+ ['Compte tous les nœuds pleins ● des cinq cordes. Le total est le numéro de l’étoile dont tu dois copier la couleur.',
   'Trouve l’autre artiste éclairé comme Victor. Peins la caisse de la couleur du masque de cet artiste.',
   'Retrouve Victor dans la liste. Peins la banquette de la couleur de son siège.'],
  ['Copie la couleur du ciel du petit paysage de gauche.',
-  'Repère les deux vitres de la couleur du poteau 1. Touche les deux vases de mêmes motifs, dans leur ordre de gauche à droite. Peins la montagne avec la couleur du suspect correspondant.',
+  'Reconnais la signature du voleur en trois étapes.',
   'Copie la couleur de la rose du coin inférieur droit du cadre.',
   'Copie la couleur du fond derrière le personnage du portrait.'],
  ['Copie la couleur de la clé du voleur sur le registre.',
@@ -1706,7 +1718,7 @@ function conclusionTabs(t,g){
  return all+tabs+'<div class="leadCard endClue"><p>'+endRules[j][k]+'</p>'+body+'</div>'
 }
 function pianoEvidence(c           ,k       ){
- if(k===0)return '<div class="knotLine"><b>Nœuds</b>'+join(knots(c[4]),n=>'<span>'+['○○','●○','●●'][n]+'</span>')+'</div>'+
+ if(k===0)return '<div class="knotLine"><b>Nœuds</b>'+join(knots(c[4]),(n,i)=>'<span>'+letters5[i]+' '+['○○','●○','●●'][n]+'</span>')+'</div>'+
  '<div class="fiveStars">'+join(c[5],(n,i)=>'<span>★ '+(i+1)+bubble(n)+hue(n)+'</span>')+'</div>'
  const names=c[0].map(n=>file().cast[pigments.indexOf(n)])
  return '<div class="pianoList '+(k===2?'chair':'')+'"><b>Artiste</b>'+(k===1?'<b>Lumière</b><b>Masque</b>':'<b>Siège</b>')+
@@ -1719,24 +1731,28 @@ function signatureEvidence(t,g,k       ){
   return '<div class="sourceFour">'+join(values,(n,i)=>'<span>'+labels[i]+bubble(n)+hue(n)+'</span>')+'</div>'
  }
  const names=rooms[1].marks,order=[2,4,0,5,1,3]
- const match=signatureCards.find(([,x,y])=>x===proofPair[0]&&y===proofPair[1])
- const result=match?'Signature de '+match[0]+' · '+inkWord(+match[3]):proofPair.length===2?'Aucune signature. Vérifie les motifs et leur ordre.':'Choisis deux vases · '+proofPair.length+' / 2'
- return '<div class="signSource"><b>Vitres · couleur du poteau 1</b>'+inkWord(c[3][0])+'</div>'+
- '<div class="sixMarks">'+join(order,i=>'<span>'+bubble(c[1][i])+names[i]+'</span>')+'</div>'+
- '<b>Vases de gauche à droite</b><div class="sixMarks">'+join(c[0],(n,i)=>btn('proofInk:'+n,bubble(n,proofPair.includes(n)?proofPair.indexOf(n)+1:'')+names[i],proofPair.includes(n)?'marked':''))+'</div>'+
- '<div class="signSource" role="status"><strong>'+result+'</strong>'+btn('clearPair','Effacer','secondary')+'</div>'+
- '<details class="register"><summary>Comparer les cinq signatures</summary>'+paintEvidence(t,c[2])+'</details>'
+ const panes=range(6).filter(i=>memoMarks.has('vit'+i)),found=panes.length===2&&panes.every(i=>c[1][i]===c[3][0])
+ const vases=proofPair.map(n=>c[0].indexOf(n)),read=vases.length===2&&vases[0]<vases[1]&&vases.every(i=>panes.includes(i))
+ const say=text=>'<small role="status">'+text+'</small>'
+ const first=found?'<div class="signSource"><b>✓ '+(read?vases:order.filter(i=>panes.includes(i))).map(i=>names[i]).join(read?' puis ':' et ')+'</b>'+(read?'<span class="inkPair">'+join(proofPair,n=>inkWord(n))+'</span>':'')+btn('clearPair','Refaire','secondary')+'</div>':
+  '<div class="signSource"><b>1 · Touche les deux vitres de la couleur du poteau 1.</b>'+inkWord(c[3][0])+'</div><div class="sixMarks">'+join(order,i=>btn('pane:'+i,bubble(c[1][i])+names[i],panes.includes(i)?'marked':''))+'</div>'+
+  (panes.length===2?say('Ces deux vitres n’ont pas la couleur du poteau 1.'):'')
+ if(!found)return first
+ const second=read?'':
+  '<b>2 · Touche les vases qui portent ces deux motifs, de gauche à droite.</b><div class="sixMarks">'+join(c[0],(n,i)=>btn('proofInk:'+n,bubble(n,proofPair.includes(n)?proofPair.indexOf(n)+1:'')+names[i],proofPair.includes(n)?'marked':''))+'</div>'+
+  (proofPair.length===2?say(vases.every(i=>panes.includes(i))?'Ce sont les bons vases. Touche d’abord celui de gauche.':'Vérifie les motifs de ces deux vases.'):'')
+ return first+second+(read?'<b>3 · Trouve cette signature dans la liste. Peins la montagne de la couleur du suspect.</b><div class="fiveStars">'+join(signatureCards,([name,x,y,z])=>'<span><b>'+name+'</b><span class="inkPair">'+bubble(x)+bubble(y)+'</span>↓'+bubble(z)+hue(z)+'</span>')+'</div>':'')
 }
 function hotelEvidence(c           ){
- const hues=c[6]
- const rules=['Clé différente de','Appel identique à','Valise de la même famille que']
- return '<div class="hotelSigns">'+join(hues,(n,i)=>'<span><b>'+['★ gauche','Plaque','★ droite'][i]+'</b>'+rules[i]+inkWord(n)+'</span>')+'</div>'+
- '<small>Froides · Ciel, Sauge, Lilas. Chaudes · Fraise, Miel, Pêche.</small>'+
- '<div class="hotelList"><div><b>Suspect</b><b>Clé</b><b>Appel</b><b>Valise</b></div>'+
+ const [left,plate,right]=c[6]
+ return '<div class="hotelList"><div class="hotelHead"><b>Suspect</b>'+
+ '<span><b>Clé</b>pas '+bubble(left)+'<small>★ gauche</small></span>'+
+ '<span><b>Appel</b>égal à '+bubble(plate)+'<small>plaque</small></span>'+
+ '<span><b>Valise</b>'+([2,3,5].includes(right)?'froide':'chaude')+' '+bubble(right)+'<small>★ droite</small></span></div>'+
  join(range(6),i=>{
   const name=file().cast[pigments.indexOf(c[0][i])],off=memoMarks.has('sus'+i)
-  return btn('noteOff:sus'+i,'<b>'+(off?'× ':'')+name+'</b>'+[0,4,1].map(m=>bubble(c[m][i])).join(''),off?'eliminated':'',false,name+' · clé '+hue(c[0][i])+' · appel '+hue(c[4][i])+' · valise '+hue(c[1][i])).replace('<button','<button aria-pressed="'+off+'"')
- })+'</div>'
+  return btn('noteOff:sus'+i,'<b>'+(off?'× ':'')+name+'</b>'+bubble(c[0][i])+'<span class="callMark">'+bubble(c[4][i])+'ABCDEF'[i]+'</span>'+bubble(c[1][i]),off?'eliminated':'',false,name+' · clé '+hue(c[0][i])+' · appel '+hue(c[4][i])+' · valise '+hue(c[1][i])).replace('<button','<button aria-pressed="'+off+'"')
+ })+'</div><small>L’appel A est celui du porteur de la clé 1, B celui de la clé 2, et ainsi de suite. Familles : Ciel, Sauge, Lilas sont froides. Fraise, Miel, Pêche sont chaudes.</small>'
 }
 const endTips=[
  [
@@ -1746,7 +1762,7 @@ const endTips=[
  ],
  [
   ['Le petit paysage de gauche est celui du négatif.','Lis la première couleur sous Ciel. Elle a déjà été inversée. Recopie-la telle quelle.'],
-  ['Le même motif peut changer de place entre la vitre et le vase.','Les vitres Miel montrent une fleur et une lune. Sur les socles, la lune vient en premier. Touche ces deux vases dans cet ordre.'],
+  ['Le même motif peut changer de place entre la vitre et le vase.','Les vitres Miel montrent une fleur et une lune. Sur les socles, la lune vient en premier. Touche ces deux vases dans cet ordre, puis cherche leurs deux couleurs dans la liste des signatures.'],
   ['Oriente-toi comme sur le cadre que tu as restauré.','La flèche ↘ indique le coin inférieur droit. Recopie sa rose sans refaire de rotation.'],
   ['Cherche la surface qui entoure le visage du portrait.','Le fond est la première des quatre teintes. Le soleil reprend directement cette couleur.']
  ],
@@ -2219,7 +2235,7 @@ function answer(s     ){
 }
 function reveal(id       ){
  const t=step(id).reveal
- if(id==='trace')return t+' '+l.mural.cast.at(-1)+' · '+scene(l.mural).xy(a.prints.at(-1) )+' · '+(l.lock?'Secteur ':'Panneau ')+panelNumber(l,a)
+ if(id==='trace')return t+' '+l.mural.cast.at(-1)+' · '+scene(l.mural).xy(a.prints.at(-1) )+' · '
  if(l.lock&&id!=='verdict'){
   const i=paths.indexOf(id),k=l.lock[i]
   return t+'<div class="inscription">'+zone(k).label+' · '+pal(a.colors[k]).name+'</div>'
@@ -2280,7 +2296,7 @@ function hint(){
  const s=current() ,d=derived(l,a),h=s.help.slice()
  if(s.kind==='verdict'){
   if(salonMissing(a).length)return salonFinal()
-  return '<p>'+[sealPage()?'Le numéro du panneau de Céleste correspond à une place à table. Regarde le bracelet à cette place.':'Repère la lune sur la lampe. Le chiffre à peindre est le nombre de lunes sur fond Fraise, pas le numéro du pot de la lampe.',sealPage()?'Cherche le numéro du panneau commun dans le plan de table. Utilise le bracelet de cette place sur le portrait qui porte la même broche.':'Pour la première encoche, cherche les lunes sur les cases rouges. Une seule convient. Peins le nombre 1, puis fais la même chose pour les deux autres motifs.',d.digits.join('')+' · '+l.names[d.who-1]+' · '+l.proofs[d.proof-1]][helpPage]+'</p>'+(helpPage===2?'':btn('more',helpPage===0?'Expliquer':'Voir la réponse','secondary'))
+  return '<p>'+[sealPage()?'Le numéro du panneau de Céleste correspond à une place à table. Regarde le bracelet à cette place.':'La lampe place la lune en premier. Le chiffre de la première encoche est le nombre de lunes sur fond Fraise.',sealPage()?'Cherche le numéro du panneau commun dans le plan de table. Utilise le bracelet de cette place sur le portrait qui porte la même broche.':'Pour la première encoche, cherche les lunes sur les cases rouges. Une seule convient. Peins le nombre 1, puis fais la même chose pour les deux autres motifs.',d.digits.join('')+' · '+l.names[d.who-1]+' · '+l.proofs[d.proof-1]][helpPage]+'</p>'+(helpPage===2?'':btn('more',helpPage===0?'Expliquer':'Voir la réponse','secondary'))
  }
  if(s.kind==='code'&&!available(s,a))return chestClues()
  if(!available(s,a))return '<p>Commence par rassembler les indices manquants.</p>'+join(pending(s.id),id=>trail(step(id).object))
@@ -2573,7 +2589,13 @@ function tap(t        ,point         ){
  const cmd=t.closest            ('[data-paintcmd]')?.dataset.paintcmd;if(cmd){act(cmd);return}
  if(fileIndex>=0){
   if(t.closest('[data-rope]')){if(painting().step!==3)act('path:3');return}
-  const hit=t.closest            ('[data-ink]')?.dataset.ink
+  let hit=t.closest            ('[data-ink]')?.dataset.ink
+  // Les sapins et la croisée laissent passer le pinceau vers le paysage.
+  if(chapters[fileIndex][painting().step]?.mode==='landscape'&&/^d([7-9]|1[0-5])$/.test(hit||'')){
+   const under=[...art().querySelectorAll('[data-ink^="g"]')].reverse().find(node=>
+    node.isPointInFill(point.matrixTransform(art().getScreenCTM()).matrixTransform(node.getScreenCTM().inverse())))
+   if(under)hit=under.dataset.ink
+  }
   const part=t.closest            ('[data-part]')?.dataset.part
   const k=part&&!(painting().step===studioStep&&hit?.startsWith('d'))?part:hit
   if(k)act('touch:'+k)

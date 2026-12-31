@@ -94,3 +94,30 @@
 }
 .art [data-paintcmd^="thread:"] path{pointer-events:stroke}
 .art .landmark{pointer-events:none}
+
+/* V27 */
+.clothRows{display:grid;grid-template-columns:auto repeat(5,1fr);gap:3px;align-items:center;justify-items:center;background:#f8ecd5;border-radius:12px;padding:6px 8px;font-size:.9rem}
+.clothRows>b:first-child,.clothRows>b:nth-child(6n+1){justify-self:start}
+.clothRows span{display:grid;place-items:center;border-radius:50%;padding:2px}
+.clothRows span.match{box-shadow:0 0 0 2px #235e53}
+#panel .clothRows .hue{width:22px;height:22px;min-width:22px;margin:0}
+#panel .pulls .pullsOn{letter-spacing:0;font-size:.74rem}
+.sketchLog>span{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.sketchLog>span>i{min-width:0}
+.sketchLog .sketchHead small{font-weight:800;font-size:.72rem}
+.inkPair{display:flex;gap:8px}
+.fiveStars .inkPair{gap:2px}
+.tinyGlass{display:grid;grid-template-columns:repeat(4,29px);grid-auto-rows:29px;flex:none;border:3px solid #573e32;border-radius:6px}
+.tinyGlass span{position:relative;display:grid;place-items:center;border:0 solid #573e32;outline:1px solid #cdb48f;outline-offset:-1px;font-weight:800;background:#fffdf6}
+.tinyGlass small{position:absolute;left:3px;top:0;font-size:.62rem;font-weight:700}
+.sealBook .witness{flex-direction:column;align-items:stretch;gap:3px}
+.sealBook .witness>span{flex-direction:row}
+.wheelSet{color:#1f6152}
+.hotelList>.hotelHead{align-items:start;padding-bottom:5px}
+.hotelHead>span{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 4px;text-align:center;font-size:.8rem}
+.hotelHead b{flex-basis:100%;color:#85412e}
+.hotelHead small{flex-basis:100%;font-size:.72rem;line-height:1}
+.callMark{display:flex;align-items:center;gap:4px}
+.tinyGlass{width:max-content;justify-self:center}
+@media(max-width:600px){#panel .hotelList button{min-height:32px;padding-block:1px}}
+#panel .signSource button{flex:none;width:auto;min-height:36px;margin:0;padding:4px 10px;font-size:.8rem}
