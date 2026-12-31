@@ -67,18 +67,11 @@
 <g data-object="clock">
 <circle cx="210" cy="603" r="193" data-detail="T22" data-tint="#b6815a"/>
 <circle cx="210" cy="603" r="169" data-detail="T23" data-tint="#f7dda4"/>
-<g transform="translate(210 603) rotate(0)">
-<path d="M0 0V-145A145 145 0 0 1 145 0Z" id="H1" data-zone="H1"/>
-</g>
-<g transform="translate(210 603) rotate(90)">
-<path d="M0 0V-145A145 145 0 0 1 145 0Z" id="H2" data-zone="H2"/>
-</g>
-<g transform="translate(210 603) rotate(180)">
-<path d="M0 0V-145A145 145 0 0 1 145 0Z" id="H3" data-zone="H3"/>
-</g>
-<g transform="translate(210 603) rotate(270)">
-<path d="M0 0V-145A145 145 0 0 1 145 0Z" id="H4" data-zone="H4"/>
-</g>
+<circle cx="210" cy="603" r="146" stroke-width="4" fill="#fffaf0"/>
+<path d="M210 603" id="H1" data-zone="H1"/>
+<path d="M210 603" id="H2" data-zone="H2"/>
+<path d="M210 603" id="H3" data-zone="H3"/>
+<path d="M210 603" id="H4" data-zone="H4"/>
 <g transform="translate(210 603) rotate(0)">
 <path d="M0 -153V-163" fill="none" stroke-width="4"/>
 </g>
@@ -151,10 +144,6 @@
 <g transform="translate(210 603) rotate(345)">
 <path d="M0 -153V-163" fill="none" stroke-width="4"/>
 </g>
-<text x="270" y="555" font-family="Georgia,serif" font-size="31" font-weight="bold" text-anchor="middle" fill="#382e2a" stroke="#fffdf8" paint-order="stroke" stroke-width="6" pointer-events="none">A</text>
-<text x="270" y="673" font-family="Georgia,serif" font-size="31" font-weight="bold" text-anchor="middle" fill="#382e2a" stroke="#fffdf8" paint-order="stroke" stroke-width="6" pointer-events="none">B</text>
-<text x="150" y="673" font-family="Georgia,serif" font-size="31" font-weight="bold" text-anchor="middle" fill="#382e2a" stroke="#fffdf8" paint-order="stroke" stroke-width="6" pointer-events="none">C</text>
-<text x="150" y="555" font-family="Georgia,serif" font-size="31" font-weight="bold" text-anchor="middle" fill="#382e2a" stroke="#fffdf8" paint-order="stroke" stroke-width="6" pointer-events="none">D</text>
 <path class="hands" d="M174 528L210 603L324 566" fill="none" stroke-width="9"/>
 <circle cx="210" cy="603" r="16" data-detail="T24" data-tint="#ddb274"/>
 </g>

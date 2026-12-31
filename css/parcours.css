@@ -1,0 +1,96 @@
+.timeTrack>div button{font:inherit;flex:1;min-width:0;padding:4px 1px;display:grid;gap:3px;line-height:1.15;justify-items:center}
+.timeTrack>div button b{color:#1f6054}
+.timeTrack>div .badStop{background:#ffdfcd}
+.timeTrack>small{font-size:.84em}
+#panel .threadTray button.woven{background:#245d52;color:white;text-decoration:none}
+#panel .threadTray button.woven:before{content:'✓';font-size:.82em}
+#panel .threadTray button{gap:1px}
+#panel .mixStrip span{justify-content:center;text-align:center}
+.art [data-ink].finalTarget{stroke:#156257!important;stroke-width:6;stroke-dasharray:13 6}
+.twoProofs,.codeBook,.sealBook,.starLens,.endClue{display:grid;gap:8px;min-width:0;line-height:1.26}
+.caseTabs,.motifOrder,.numberPots,.notchKeys,.witness,.waxRow,.lensTurn,.turnTable,.mirrorPairs,.knotLine,.fiveStars,.sourceFour,.sixMarks,.signSource,.hotelSigns,.inkWord{display:flex;align-items:center;gap:5px}
+.caseTabs>*,.motifOrder>*,.notchKeys>*,.numberPots>*,.witness>*,.waxRow>*,.turnTable>div,.mirrorPairs>div,.fiveStars>span,.sourceFour>span,.sixMarks>*,.hotelSigns>span{flex:1;min-width:0}
+#panel :is(.caseTabs,.notchKeys,.numberPots,.waxRow,.mirrorPairs,.sixMarks) button{padding:4px 2px;min-height:44px;background:#fffdf6;border:1px solid #bb9367;border-radius:12px}
+#panel :is(.caseTabs .opened,.numberPots .on,.notchKeys .on,.waxRow .on,.mirrorPairs .on,.sixMarks .marked){background:#235e53;color:white}
+.caseTabs,.motifOrder,.numberPots,.notchKeys,.waxRow,.mirrorPairs{font-size:.94rem}
+.inkWord{display:inline-flex;justify-content:center;gap:4px;white-space:nowrap}
+#panel :is(.motifOrder,.inkWord,.signSource,.fiveStars,.sourceFour,.sixMarks,.hotelList) .hue{display:inline-grid;flex:none;width:21px;height:21px;min-width:21px;margin:0;font-size:.81rem}
+.codeBook,.sealBook,.leadCard,.turnTable,.glassSeat{border-radius:13px;background:#f8ecd5;padding:11px}
+.codeBook,.sealBook{border:1px solid #ddc69e}
+.motifOrder>span,.witness>span,.turnTable>div,.fiveStars>span,.sourceFour>span,.sixMarks>span,.hotelSigns>span{display:flex;text-align:center;align-items:center;justify-content:center;gap:4px}
+.motifOrder>span,.witness>span,.turnTable>div,.fiveStars>span,.sourceFour>span,.hotelSigns>span{padding:5px 2px;background:#fffcf5;border-radius:9px}
+.motifOrder>span{white-space:nowrap}
+.witness>span,.turnTable>div,.fiveStars>span,.sourceFour>span,.sixMarks>*,.hotelSigns>span{flex-direction:column}
+.codeWork{display:grid;grid-template-columns:min(38%,168px) 1fr;gap:13px;align-items:center}
+.tinyQuilt{display:grid;grid-template-columns:repeat(5,1fr);aspect-ratio:1;border:2px solid #735549;border-radius:7px;overflow:hidden}
+.tinyQuilt span{display:grid;place-items:center;line-height:1;font-family:serif;font-size:1.14rem;border:.5px solid #785846}
+.codeWork button{font-size:.83em;margin-top:5px;min-height:36px;padding:4px 7px}
+.glassSeat{background:#ffdf95;text-align:center}
+.witness{font-size:.92em}
+.lensTurn,.signSource{justify-content:space-between}
+.turnTable{padding:5px}
+.turnTable>div{position:relative;font-size:.9em}
+.turnTable .pic{width:37px;height:37px}
+.turnTable>div>b{position:absolute;top:3px;left:5px;color:#78442c}
+.turnTable small{font-size:.955em}
+.mirrorPairs>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3px}
+.mirrorPairs .inkWord{flex-direction:column;font-size:.93em}
+.starLens>b,.lensTurn>b,.codeBook>b,.sealBook>b{color:var(--accent)}
+#panel .conclusionTabs button{padding:6px 1px;min-height:52px;font-weight:700}
+.knotLine,.signSource,.pianoList,.hotelList{border-radius:9px;padding:6px;background:#fffcf4}
+.knotLine{justify-content:space-around}
+.knotLine span{color:#3f3029;letter-spacing:1px}
+.pianoList{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;font-size:.94em;gap:8px}
+.pianoList.chair{grid-template-columns:repeat(2,1fr)}
+.pianoList>b,.hotelList>div>b{color:#85412e}
+.fiveStars,.sourceFour,.sixMarks,.hotelSigns{font-size:.9em}
+.sixMarks button,.sixMarks span{font-size:inherit;gap:4px}
+.register summary{cursor:pointer;text-decoration:underline;font-size:.9em}
+.hotelList>div,.hotelList button{width:100%;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;align-items:center;justify-items:center;padding:3px;border-radius:0;min-height:34px;font-size:.92rem;line-height:1.05;gap:0}
+.hotelList button{border-top:1px solid #e6d3b5}
+.hotelList button:hover{background:#f0e2c6}
+.hotelList button.eliminated{text-decoration:line-through;color:#914133;background:#ede4db}
+.hotelList button.eliminated i{opacity:.42}
+.hotelSigns{align-items:stretch}
+.hotelSigns>span{justify-content:space-between}
+.hotelSigns b{color:#7c4527}
+#panel .endClue{gap:7px}
+#panel .endClue .inkWord{font-weight:600}
+@media(min-width:1450px) and (min-height:970px){
+ #panel .caseTabs{display:none}
+ #panel .numberPots .hue{width:32px;height:32px}
+ #panel .codeWork{grid-template-columns:125px 1fr}
+ #panel .twoProofs{gap:6px}
+ #panel .codeBook,#panel .sealBook{padding:9px;gap:6px}
+ #panel .hotelList button{min-height:39px}
+}
+@media(max-width:1449px),(max-height:969px){
+ .phase0 .sealBook,.phase1 .codeBook{display:none}
+ .mirrorPairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .mirrorPairs>div{grid-template-columns:1fr;gap:0;justify-items:stretch;line-height:1}
+ .mirrorPairs>div{background:#f1e2c7;border-radius:12px;padding:3px}
+ .mirrorPairs>div>span{transform:rotate(90deg);text-align:center;justify-self:center;color:#245d52;font-weight:bold;font-size:17px}
+ #panel .mirrorPairs button{min-height:36px;font-size:.93rem}
+ .mirrorPairs .inkWord{flex-direction:row}
+
+}
+@media(max-width:600px){
+ .twoProofs,.codeBook,.sealBook,.starLens{gap:5px}
+ #panel .codeBook,#panel .sealBook{padding:6px}
+ .codeBook,.sealBook,.motifOrder,.witness,.waxRow,.notchKeys,.numberPots,.sourceFour,.fiveStars,.sixMarks,.hotelSigns,.turnTable,.pianoList,.signSource{font-size:.84rem}
+ .tinyQuilt span{font-size:.95rem}
+ .codeWork{gap:8px}
+ .turnTable>div{font-size:.91em}
+ .turnTable .pic{width:30px;height:30px}
+ .turnTable>div>b{left:3px}
+ .turnTable,.sixMarks,.hotelSigns{gap:2px}
+ .sixMarks{font-size:.755rem}
+ .hotelList button{min-height:35px}
+ .hotelList>div{min-height:22px}
+ #panel .endClue{gap:5px}
+ #panel .endClue .hue{min-width:18px;width:18px;height:18px}
+ .hotelList>div,.hotelList button{font-size:.87rem}
+ #panel .conclusionTabs button{font-size:.78rem}
+}
+.art [data-paintcmd^="thread:"] path{pointer-events:stroke}
+.art .landmark{pointer-events:none}

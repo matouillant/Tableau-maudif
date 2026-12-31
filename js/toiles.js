@@ -1,4 +1,4 @@
-import {range} from './cases.js?v=25'
+import {range} from './cases.js?v=26'
 export const pigments=[1,2,3,4,5,8,7]
 const sums=(v         ,n       )=>v.reduce((a,t,i)=>a+(t===n?i+1:0),0)
 // Les positions sont données de gauche à droite, à partir de 1.

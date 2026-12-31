@@ -1,13 +1,13 @@
-import {cases,range,scene,locate} from './cases.js?v=25'
-import {pigments,rooms} from './toiles.js?v=25'
-import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js?v=25'
-import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js?v=25'
-import {startScreen,titleTools} from './title.js?v=25'
-import {litSigns,braceletInks,panelNumber,knots} from './deductions.js?v=25'
-import {prizeAt,crownReady} from './prizes.js?v=25'
-import {pack,unpack} from './saves.js?v=25'
-import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js?v=25'
-import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js?v=25'
+import {cases,range,scene,locate} from './cases.js?v=26'
+import {pigments,rooms} from './toiles.js?v=26'
+import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js?v=26'
+import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js?v=26'
+import {startScreen,titleTools} from './title.js?v=26'
+import {litSigns,braceletInks,panelNumber,knots} from './deductions.js?v=26'
+import {prizeAt,crownReady} from './prizes.js?v=26'
+import {pack,unpack} from './saves.js?v=26'
+import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js?v=26'
+import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js?v=26'
 export function launch(catalogue,booksArt){
 // plans
 
@@ -42,6 +42,7 @@ function setPath(n       ){
   fileDialog(items[n].name,'<p>Pour trouver les couleurs de cette piste, termine d’abord ces énigmes.</p>'+join(pending,i=>btn('path:'+i,items[i].name,'secondary'))+btn('close','Retour','primary'));return
  }
  resetDesk();priorPath=g.step===studioStep?-1:g.step;g.step=n;undoPaint=[];notesOpen=false
+ if(n===2)evidenceTab=Math.max(0,g.layers[2].indexOf(0))
  ink=n===studioStep?1:0
  const [x,y,z]=items[n]?.focus||[500,650,1]
  a.camera={x,y,z}
@@ -117,8 +118,8 @@ function filePanel(){
  })+'</div>':'<ul class="paintRules">'+join(t.rules,x=>'<li>'+x+'</li>')+'</ul>'
  const summary=t.needs.length?'<details class="proofBook" '+(notesOpen?'open':'')+'><summary>Mes indices en couleur</summary>'+join(t.needs,i=>'<b>'+items[i].name+'</b>'+recap(i))+'</details>':''
  const notebook=crossStages.includes(t.mode)?crossPanel(t,g)+summary:summary+clues+workshop(t,g)+paintEvidence(t,g.layers[n])
- return head+deskTools()+'<p>'+t.action+'</p>'+notebook+(owner||fold?'':strip)+list+status+
- '<div class="row controls">'+undo+btn('checkFile',n===2?'Accuser':'Vérifier','primary',g.layers[n].includes(0))+'</div>'+
+ return head+deskTools()+'<p>'+(n===2?endActions[j]:t.action)+'</p>'+notebook+(owner||fold?'':strip)+list+status+
+ '<div class="row controls">'+undo+btn('checkFile',n===2?'Valider mon verdict':'Vérifier','primary',g.layers[n].includes(0))+'</div>'+
  (owner?'':recap(n))+btn('path:-1','Retour au tableau','secondary')
 }
 function renderFile(){
@@ -153,7 +154,7 @@ function fileAct(op       ,v       ){
  notesOpen=!!byId('panel').querySelector('details[open]')
  const go=(k       )=>{setPath(k);if(k!==n){byId('panel').scrollTop=0;app.scrollTop=0}}
  const close=()=>{modal='';dlg.close()}
- const hint=()=>{const k=part.findIndex((x,b)=>x!==answer[b]);return k<0?'Tout est en place.':t.keys[k]+' · '+hue(answer[k])+(t.mode==='owner'?' ('+file().cast[pigments.indexOf(answer[k])]+')':'')}
+ const hint=()=>{const k=n===2?evidenceTab:part.findIndex((x,b)=>x!==answer[b]);return k<0?'Tout est en place.':t.keys[k]+' · '+hue(answer[k])+(t.mode==='owner'?' ('+file().cast[pigments.indexOf(answer[k])]+')':'')}
  const record=()=>{undoPaint.push(structuredClone({colors:g.colors,layers:g.layers}));if(undoPaint.length>80)undoPaint.shift()}
  notice=''
  switch(op){
@@ -161,8 +162,8 @@ function fileAct(op       ,v       ){
   case 'restart':fileDialog('Recommencer ce niveau ?','<p>Cette toile, son compteur et ses récompenses seront remis à zéro.</p>'+btn('wipe','Recommencer','primary')+btn('close','Annuler','secondary'));return
   case 'wipe':close();states[file().id]=startCanvas(j)       ;openFile(j);return
   case 'book':fileDialog(file().title,btn('journal','Mes preuves illustrées','secondary')+'<p>'+intros[j]+'</p>'+join(orderFor(j),k=>'<h3>'+items[k].name+'</h3><p>'+items[k].action+'</p>')+'<p>Pour déplacer une couleur de personnage, sélectionne-la et touche un autre objet. La gomme et les indices ne coûtent rien. Seule une vérification erronée compte.</p>'+btn('close','Compris','primary'));return
-  case 'help':if(!t)return;fileDialog('Indice','<p>'+t.hint+'</p>'+btn('explainPaint','Expliquer la méthode','secondary')+btn('close','Retour','primary'));return
-  case 'explainPaint':fileDialog('Le raisonnement','<p>'+methodTip(j,n)+'</p>'+btn('revealPaint','Révéler une couleur','secondary')+btn('close','Reprendre','primary'));return
+  case 'help':if(!t)return;fileDialog('Indice','<p>'+(n===2?endTips[j][evidenceTab][0]:t.hint)+'</p>'+btn('explainPaint','Expliquer la méthode','secondary')+btn('close','Retour','primary'));return
+  case 'explainPaint':fileDialog('Le raisonnement','<p>'+(n===2?endTips[j][evidenceTab][1]:methodTip(j,n))+'</p>'+btn('revealPaint','Révéler une couleur','secondary')+btn('close','Reprendre','primary'));return
   case 'revealPaint':fileDialog('Une couleur','<p>'+hint()+'</p>'+btn('close','Retour','primary'));return
   case 'in':case 'out':camera({...a.camera,z:a.camera.z*(op==='in'?1.4:1/1.4)});return
   case 'fit':a.camera={x:500,y:650,z:1};break
@@ -191,6 +192,11 @@ function fileAct(op       ,v       ){
    if(n===studioStep){if(ink<0)delete g.colors[v];else g.colors[v]=ink+(stipple?32:0)}
    else{
     g.layers[n]=playInk(part,k,ink,t.mode)
+    if(n===2&&ink>0){
+     const next=g.layers[n].findIndex((v,i)=>!v&&i>k)
+     if(g.layers[n].includes(0))evidenceTab=next<0?g.layers[n].indexOf(0):next
+     byId('panel').scrollTop=0
+    }
     if(t.mode==='mix'&&g.layers[n][k]===part[k]&&ink>0)notice='Deux filtres au maximum. Retouche avec un pigment déjà posé pour le retirer.'
    }
    break
@@ -233,8 +239,17 @@ function paintLight(s     ,i       ){
 function dab(s     ,i       ){
  const id=s.id,n=selectedInk()
  if(i>=0&&n<0){say('Choisis d’abord une couleur dans la palette.');return}
- const before=atLab(s,a),after=i<0?instruments[id].start:strokeLab(id,before,i,n)
+ const before=atLab(s,a)
+ let after=i<0?instruments[id].start:strokeLab(id,before,i,n)
  if(before===after)return
+ if(id==='clock'&&i>=0&&n>0){
+  const used=before.indexOf(String(n))
+  if(used!==-1){
+   if(before[i]==='0'){say('Le pot +'+hours[n]+' h est déjà sur '+letters5[used]+'. Choisis un autre pot.');return}
+   // Une correction échange les durées, sans superposer deux tours de cadran.
+   after=strokeLab(id,after,used,+before[i])
+  }
+ }
  snapshot()
  fillLab(s,a,after)
  if(i<0){sel='';announce('Instrument effacé.');return}
@@ -266,18 +281,7 @@ function panelLab(s     ,textMode=false){
  const choices=textMode?'<div class="gridClues">'+join(s.zones,(k,i)=>btn('dab:'+k,zone(k).label+' · '+(now[i]?hue(now[i]):'Vierge'),'choice'))+'</div>':''
  return '<div class="lab"><strong>'+(ink<0?'Choisis ton pinceau':ink?'Pinceau · '+hue(ink):'Gomme')+' · '+now.filter(Boolean).length+' / '+now.length+'</strong>'+palette+(advice?'<small role="status" class="entryTip">'+advice+'</small>':'')+labClues(s)+choices+'</div><div class="row controls">'+(id==='lights'?'':btn('pigment:0',icon('erase'),ink===0?'sel':'',false,'Gomme'))+btn('labReset',icon('restart'),'keep',false,'Effacer cet instrument sans effacer les erreurs')+btn('undo',icon('undo'),'keep',!historyStack.length,'Annuler')+validation(s)+'</div>'
 }
-function wheel(){
- return '<div class="spectrum" role="group" aria-label="Choisis une peinture sur le cercle"><svg viewBox="0 0 300 208" aria-hidden="true">'+join(spectrum.slice(0,3),(_,i)=>'<path transform="rotate('+60*i+' 150 104)" d="M150 35V173" stroke="#996747" stroke-width="2" stroke-dasharray="4 3"/>')+'</svg>'+join(spectrum,(n,i)=>{
-  const t=i*Math.PI/3
-  return '<div style="left:'+(50+Math.sin(t)*31)+'%;top:'+(50-Math.cos(t)*39)+'%">'+btn('pigment:'+n,bubble(n)+hue(n),selectedInk()===n?'lit':'',false,'Peindre en '+hue(n))+'</div>'
- })+'</div>'
-}
-function mirrors(textMode=false){
- return lensRing()+wheel()+'<div class="rays">'+join(l.lock,(k,i)=>{
-  const row='<span>Lentille '+(i+1)+'</span><b>'+bubble(a.digits[i])+(a.digits[i]?hue(a.digits[i]):'Vierge')+'</b>'
-  return textMode?btn('lens:'+i,row):'<div>'+row+'</div>'
- })+'</div><div class="row controls">'+btn('pigment:0',icon('erase')+'Gomme',selectedInk()===0?'sel':'')+btn('undo',icon('undo')+'Annuler','secondary',!historyStack.length)+'</div>'
-}
+function mirrors(textMode=false){return lensGuide(textMode)}
 
 // galerie
 
@@ -309,7 +313,8 @@ function navigateSite(){
 function exhibition(previews=true){
  const one=catalogue.map(v=>{
   const g=states[v.id]||fresh(v)
-  const cover=!previews?'':v.svg.replace(/ id="[^"]+"/g,'').replace(/url\(#wall\)/g,'none').replace('<svg ','<svg aria-hidden="true" ').replace(/<defs>[^]*?<\/defs>/,'')
+  const source=previews&&v.lock?v.svg.replace(/d="M210 603" id="H([1-4])"/g,(_,id)=>'d="'+dialPath(stops(g.lab.clock||'0000'),+id-1)+'" id="H'+id+'"'):v.svg
+  const cover=!previews?'':source.replace(/ id="[^"]+"/g,'').replace(/url\(#wall\)/g,'none').replace('<svg ','<svg aria-hidden="true" ').replace(/<defs>[^]*?<\/defs>/,'')
    .replace(/data-(?:zone|detail)="([^"]+)"/g,(attr,k)=>{
     const n=(!v.lock||g.proofs.includes('verdict')?(g.inks[k]||0)%32:0)||detailColor(g,k)||g.colors[k]
     return n?attr+' style="fill:'+v.palette[n-1].hex+'"':attr
@@ -500,15 +505,6 @@ function lampRays(){
  const rays=litSigns(l.orderMarks,a.colors)
  return '<div class="sources">'+join([1,2,3,4],n=>'<span>'+bubble(n)+n+' · '+(rays.filter(r=>r.n===n).map(r=>r.mark).join(' + ')||'—')+'</span>')+'</div>'
 }
-function salonFinal(){
- const missing=salonMissing(a)
- if(missing.length)return '<div class="need"><b>Indices à réunir</b>'+join(missing,id=>trail(step(id).object,true))+'</div>'
- return '<section class="vault"><b>1 · Les encoches</b>'+lampRays()+'<p>Lis les symboles du pot 1 au pot 4 pour connaître l’ordre des encoches.</p>'+
- btn('quilt','Revoir les gravures Fraise','secondary')+
- (has('code')?'Coffre ouvert · '+a.digits.join(''):'<p>Compte les gravures Fraise de chaque motif. Choisis un pot numéroté et peins sa valeur sur chaque encoche.</p><div class="chips">'+join([1,2,3,4,5],x=>btn('countPot:'+x,swatch(x)+x,toolMode==='count'+x?'on':''))+'</div><div class="chips">'+join(a.digits,(x,i)=>btn('notch:'+i,'Encoche '+(i+1)+' · '+(x||'–'),pickZone==='notch'+i?'on':''))+'</div>')+
- '<b>2 · Le sceau</b><p>'+l.report+'</p><p>Panneau commun · '+panelNumber(l,a)+'</p>'+evidence(false)+
- '<p>Choisis la couleur du bracelet puis touche le portrait correspondant.</p><div class="chips">'+join([1,2,3],n=>btn('wax:'+n,swatch(n)+hue(n),braceletInks[a.proof-1]===n?'on':''))+'</div><div class="chips">'+join(l.names,(name,i)=>btn('who:'+(i+1),(a.who===i+1&&a.proof?swatch(braceletInks[a.proof-1]):'')+name,a.who===i+1?'on':''))+'</div>'+validation(step('verdict'))+'</section>'
-}
 function liveClues(s     ){
  if(s.id==='lamp')return lampRays()
  if(s.id==='pins')return '<div class="sources">'+join(l.names,(name,i)=>{
@@ -523,6 +519,7 @@ function evidenceAction(op       ,v       ){
  const n=+v
  const toggle=(s       )=>{if(memoMarks.has(s))memoMarks.delete(s);else memoMarks.add(s)}
  switch(op){
+ case 'dossier':casePage=n;pickZone=toolMode='';byId('panel').scrollTop=0;break
  case 'countPot':
   toolMode='count'+n
   if(pickZone.startsWith('notch')){a.digits[+pickZone.slice(5)]=n;pickZone=''}
@@ -531,7 +528,7 @@ function evidenceAction(op       ,v       ){
   if(toolMode.startsWith('count'))a.digits[n]=+toolMode.slice(5)
   else pickZone='notch'+n
  }break
- case 'wax':a.proof=braceletInks.indexOf(n)+1;break
+ case 'wax':casePage=1;a.proof=braceletInks.indexOf(n)+1;break
  case 'strokeMode':toolMode=toolMode==='line'?'':'line';break
  case 'tracing':tracingGlass=!tracingGlass;break
  case 'slide':shadowSlide=(shadowSlide+1)%5;break
@@ -548,6 +545,7 @@ function evidenceAction(op       ,v       ){
  case 'anchorVase':scratchKey=scratchKey===v?'':v;if(scratchKey&&painting().layers[0][n])paintPointer=disc.indexOf(painting().layers[0][n]);break
  default:return false
  }
+ if(['countPot','notch'].includes(op)&&!a.digits.includes(0)&&casePage!==1){casePage=1;byId('panel').scrollTop=0}
  if(dlg.open&&modal!=='list')dismiss()
  save();refreshDesk();return true
 }
@@ -575,7 +573,7 @@ function earlyDrawing(s      ){
   })
   if(id==='verdict'&&!salonMissing(a).length){
    out+='<rect x="719" y="674" width="264" height="94" rx="20" fill="#573e32" stroke="#ba8548" stroke-width="6"/>'
-  out+=join(a.digits,(n,i)=>paintCommand('notch:'+i,dotInk(766+85*i,720,n,35,String(n||'–'))))
+  out+=join(litSigns(l.orderMarks,a.colors),({key},i)=>paintCommand('notch:'+i,dotInk(766+85*i,720,a.digits[i],35,String(a.digits[i]||signRune['ABC'.indexOf(key)]))))
    out+=join(l.names,(name,i)=>{
     const x=766+85*i,y=829
     const portrait=art().querySelectorAll('[data-object="portraits"]>g')[i]?.cloneNode(true)              
@@ -590,7 +588,10 @@ function earlyDrawing(s      ){
   let start=0
   for(const [i,t] of stops(atLab(s ,a)).entries()){
    const at=(h       )=>[210+141*Math.sin(h*Math.PI/6),603-141*Math.cos(h*Math.PI/6)].join(' ')
-   out+=inkPath('M'+at(start)+'A141 141 0 0 1 '+at(t),+atLab(s ,a)[i],11);start=t
+   const mid=(start+t)*Math.PI/12
+   out+=inkPath('M'+at(start)+'A141 141 0 0 1 '+at(t),+atLab(s ,a)[i],6)
+   out+=textMark(210+97*Math.sin(mid),603-97*Math.cos(mid),letters5[i],24)
+   start=t
   }
  }else if(id==='orbits'){
   for(const [idx,j] of [line,duo].entries())if(j>=0){
@@ -630,11 +631,6 @@ function workshop(t    ,g    ){
  case 'wheel':return '<details class="proofBook"><summary>Choisir un vase pour voir où mène sa flèche</summary><div class="chips">'+join(t.keys,(key,i)=>btn('anchorVase:'+i,bubble(v[i])+key,scratchKey===String(i)?'on':''))+'</div></details>'
  case 'turn':return btn('rotateFrame','Tourner le calque ↻ · '+wheelTurn*90+'°','secondary')+'<div class="sources">'+join(t.keys,(key,i)=>'<span>'+key+' · '+chip(c[3][(i+4-wheelTurn)%4])+'</span>')+'</div>'
  case 'portrait':return '<div class="chips">'+join(range(4),i=>btn('compare:'+i,'Calque '+(i+1),memoMarks.has(String(i))?'on':''))+'</div><small>Compare deux essais sur le portrait. Les motifs superposés sont des repères.</small><details class="proofBook"><summary>Barrer des couleurs par zone</summary>'+join(t.keys,(key,k)=>'<b>'+key+'</b><div class="chips">'+join(disc,n=>pen('x'+k+n,chip(n)))+'</div>')+'</details>'
- case 'signature':{
-  const match=signatureCards.find(([,x,y])=>x===proofPair[0]&&y===proofPair[1])
-  return '<b>Prélever deux vases</b><div class="chips">'+join(c[0],(n,i)=>btn('proofInk:'+n,bubble(n)+rooms[1].marks[i]))+'</div><div class="sources">'+join(proofPair,n=>'<span>'+chip(n)+'</span>')+(match?' → '+match[0]+' '+chip(+match[3]):proofPair.length===2?'Hors catalogue':'')+btn('clearPair','Effacer','secondary')+'</div>'
- }
- case 'decode':return '<div class="suspects"><b>Rayer les innocents</b><small>Clé · Appel · Valise</small>'+join(range(6),i=>pen('sus'+i,'<b>'+(i+1)+' · '+file().cast[pigments.indexOf(c[0][i])]+'</b><span>'+bubble(c[0][i])+' '+letters5.concat('F')[i]+bubble(c[4][i])+bubble(c[1][i])+'</span>'))+'</div>'
  case 'calls':return '<small>Un fil relie deux voix du même camp, un double fil relie deux camps opposés, selon tes hypothèses.</small>'
  default:return ''
  }
@@ -659,6 +655,8 @@ function lateDrawing(){
   if(active(4)&&!g.solved[4])out+=curtainArt(p)
   if(active(5)&&!g.solved[5])out+='<rect data-rail="true" x="420" y="597" width="290" height="102" fill="transparent" opacity="0" pointer-events="all" cursor="grab"/>'+paintCommand('slideBack',dotInk(394,668,4,36,'←'))+paintCommand('slide',dotInk(737,668,4,36,'→'))
  }else if(j===1){
+  if(active(2)&&!g.solved[2])out+=join([[399,546],[468,603],[536,662],[564,545]],([x,y],k)=>
+   '<g class="landmark">'+dotInk(x,y,k===evidenceTab?4:0,17,String(k+1))+'</g>')
   const xx=[100,260,420,580,740,900],yy=[863,954,894,980,913,845]
   if(active(0)&&scratchKey==='2')out+=dotInk(xx[2],yy[2]-55,p[2],23,'♥')
   else if(active(0)&&scratchKey!==''){
@@ -744,7 +742,7 @@ const fmtPaint=(n       )=>n?desc(n):'Vierge'
 function resetDesk(){
  if(draftPaint&&fileIndex<0)a=states[l.id]
  draftPaint=null;sampling=false;skyGuide=false;pickZone=toolNote=toolMode=lastTouch=scratchKey=''
- evidenceTab=dialStart=paintPointer=0
+ casePage=-1; evidenceTab=dialStart=paintPointer=0
  memoMarks.clear();sector=0;lastHour=0;duo=-1;tracingGlass=true;wheelTurn=shadowSlide=0;proofPair=[]
 }
 function refreshDesk(){
@@ -806,6 +804,7 @@ function deskPost(){
   for(const node of art().querySelectorAll            ('[data-ink]')){
    const k=node.dataset.ink 
    node.classList.toggle('chosenSpot',k===pickZone)
+   node.classList.toggle('finalTarget',!full&&painting().step===2&&!painting().solved[2]&&k==='c'+evidenceTab)
    node.style.fillOpacity=draftPaint&&paintValue(draftPaint,k)!==paintValue(states[file().id],k)?'.48':''
   }
  }
@@ -1064,7 +1063,7 @@ sizePhoneTools()
 const earlyViews                         = {
  lamp:[0,325,338,452],patch:[252,635,447,445],books:[430,312,570,280],
  portraits:[330,12,670,350],chest:[669,558,331,362],
- clock:[22,412,380,386],orbits:[114,38,772,360],lights:[428,257,572,324],
+ clock:[22,412,380,386],orbits:[114,38,772,360],lights:[432,183,568,382],
  vials:[0,798,456,224],scope:[331,555,509,418]
 }
 const lateViews=[
@@ -1222,7 +1221,7 @@ function layoutPhone(panel            ){
  main.insertAdjacentHTML('afterbegin',top)
  panel.querySelector('.heading')?.remove()
  // Les témoignages nommés et le cercle des couleurs servent déjà de pots.
- const cards=!solved&&!sim&&!!panel.querySelector(':scope > :is(.stains,.spectrum)')
+ const cards=!solved&&!sim&&!!panel.querySelector(':scope > :is(.stains,.spectrum,.starLens)')
  app.classList.toggle('cards',cards)
  const pots=solved||cards?'':phonePots(t)
  const band=document.createElement('div')
@@ -1265,7 +1264,7 @@ function layoutPhone(panel            ){
   const whiten=take(dock,'.controls [data-a=resetFolds]')
   if(whiten){whiten.innerHTML=icon('restart');whiten.className='';whiten.setAttribute('aria-label','Remettre les pans à blanc')}
   const check=take(dock,'[data-a^="validate:"],[data-a="checkFile"],[data-a="search"]')
-  if(check&&check.textContent .length>12)check.textContent='Vérifier'
+  if(check&&check.textContent .length>12)check.textContent=t?.kind==='verdict'||fileIndex>=0&&painting().step===2?'Valider':'Vérifier'
   if(!check){
    const resume=fileIndex<0&&resumeScene?'resume':fileIndex>=0&&painting().step===studioStep&&priorPath>=0?'backPaint':''
    dock.innerHTML+=btn(resume||(fileIndex<0?'room':'path:-1'),resume?'Reprendre':'Retour','primary')
@@ -1312,8 +1311,12 @@ function layoutPhone(panel            ){
  const box=phoneTarget()
  const aspect=box?Math.max(.63,Math.min(1.3,box[3]/box[2]+.12)):1.3
  app.style.setProperty('--drawing',aspect*100+'vw')
- if(changed)fitPhone()
- if(changed&&box)framePhone()
+ const needsFit=changed||(!reading&&fitted&&(t?.kind==='verdict'||fileIndex>=0&&painting().step===2)&&panel.dataset.proof!==String(fileIndex>=0?evidenceTab:sealPage()))
+ if(needsFit){
+  panel.dataset.proof=String(fileIndex>=0?painting().step===2?evidenceTab:-1:t?.kind==='verdict'?sealPage():-1)
+  fitPhone()
+ }
+ if(needsFit&&box)framePhone()
  else camera(a.camera)
 }
 // Partage la hauteur entre le dessin et les indices : le dessin cède d’abord la
@@ -1349,18 +1352,19 @@ function fitPhone(){
 // guides
 // Les exemples sont de petites situations indépendantes. Ils ne lisent jamais la cible.
 const lessons={
- clock:['Lis de gauche à droite','3 h •4 +'+hours[4]+' h → '+(3+hours[4])+' h','Un pot représente une durée. Ajoute-la à l’heure déjà atteinte.'],
+ chest:['Compter sur une couleur','•1 ★   •2 ★   •1 ★','Deux étoiles ont un fond Fraise. Choisis le pot 2 et touche l’encoche étoile. Le chiffre du pot indique combien de motifs tu as comptés.'],
+ clock:['Un saut sur le cadran','3 h •4 +'+hours[4]+' h → '+(3+hours[4])+' h','Un pot de 5 h peint cinq intervalles du cadran. Depuis 3 h, son arc se termine à 8 h. Survoler 5 h est permis.'],
  orbits:['Comparer deux lignes','X Y   •3 •4 | X Z   •2 •3','La planète X figure sur les deux lignes. Seule Sauge figure dans les deux palettes.'],
- lights:['Deux lumières à la fois','X ⎯ •1 ⎯ Y | •1 + •2 → •5','Un fil colore ses deux extrémités. Si un autre fil Ciel arrive en Y, Y devient Lilas.'],
+ lights:['Deux lumières à la fois','X ⎯ •1 ⎯ Y | •1 + •2 → •5','Le fil Fraise relie X et Y. Si un fil Ciel arrive aussi en Y, Y devient Lilas. Les croisements entre fils ne mélangent rien.'],
  vials:['Une rangée, une fois chaque teinte','•4 •1 ? •3 → •2','Si une rangée doit réunir Miel, Sauge, Ciel et Fraise, il manque Ciel. Vérifie aussi la colonne.'],
  trace:['Reconnaître un secteur','① ① ② | ① ② ② | ③ ③ ③','Les trois cases ① forment un L. Elles sont dans le même secteur, même sur deux lignes différentes. Les grandes lettres en haut indiquent les colonnes.'],
- verdict:['Lentilles en boucle','3 → 4 → 1 → 2 | •2 ↔ •6','Si le départ était en C, la fiole irait en 3. Pour chaque objet, traverse le cercle des couleurs.'],
+ verdict:['Lentilles en boucle','3 → 4 → 1 → 2 | •2 ↔ •6','Si le départ était en C, la fiole irait en 3. Si cette fiole est Ciel, sa lentille reçoit Pêche. Les deux couleurs forment une paire.'],
  owner:['Placer une personne','Léa •1   ·   Noé •2 | X •1   Y •2','Si Noé doit être juste après Léa, leurs deux couleurs se touchent. Sélectionne une personne puis peins son emplacement.'],
  mix:['Superposer deux filtres','•4 + •2 → •3 | •3 − •2 → •4','Sur une même lampe, pose deux filtres différents. Repasse un filtre pour le retirer.'],
  tickets:['Raccorder deux morceaux','•2 → •4    •4 → •1 | •2 → •4 → •1','Les deux bouts Miel se superposent sur un seul siège. Deux billets occupent donc trois sièges.'],
  fold:['Deux tissus liés','•1  •4  •1 | ↓     ↓     · | •4  ○  •1','Actionne la première corde. Le premier tissu passe à Miel, le deuxième revient au blanc et le troisième reste en place.'],
  stars:['Le rail du miroir','•1 •4 •2  →  •2 •4 •1 | ↻ 1    •1 •2 •4','Le miroir inverse les trois teintes. Une poussée vers la droite ramène celle du bout à gauche.'],
- final:['Une colonne par artiste','X   ·   Y   ·   Z | •4   •2   •4','Si X et Z reçoivent la même lumière, retrouve leurs masques dans les mêmes colonnes.'],
+ final:['Une colonne par artiste','X   ·   Y   ·   Z | •4   •2   •4','X et Z partagent une lumière. Si X est la victime, prends la couleur du masque de Z pour la caisse du piano.'],
  wheel:['Suivre les flèches','•6 → •4 → •3','Deux pas après Pêche, tu arrives à Sauge. Pour reculer, remonte les flèches.'],
  glass:['Deux formes voisines','▣ ▣    ✓   | ◇   ◇   ×','Deux vitres voisines ont un bord commun. Un simple point de contact ne suffit pas.'],
  rope:['Un poteau commun','•4 ━ •2 ━ •1 | •3     •5','Une boule Ciel entre Miel et Fraise crée un cordon Sauge et un cordon Lilas.'],
@@ -1374,11 +1378,12 @@ const lessons={
  landscape:['Observer les bords','•3 │ •1 │ •3','Deux surfaces séparées peuvent avoir la même teinte. Deux surfaces qui partagent un bord doivent être différentes.'],
  messenger:['Lire une empreinte','Arrêt •4   Voix •1   →   •5','Si la voix ment, la vraie trace est à l’opposé de la couleur du trajet. Ici, Miel devient Lilas.'],
  seal:['Suivre un numéro','Clé X · 8    →    Valise 8 •2','Utilise le numéro comme lien. Dans cet exemple, c’est la valise qui fournit la peinture.'],
- decode:['Rayer un innocent','Plaque •2    ≠    Appel X •1','Si la plaque est Ciel, une voix Fraise ne convient pas. Touche sa fiche pour la barrer, puis recoupe les autres preuves.']
+ decode:['Rayer un innocent','Plaque •2    ≠    Appel X •1','Si la plaque est Ciel, barre chaque fiche où la colonne Appel indique Fraise. Répète le tri avec les deux étoiles.']
 }
 function lessonId(){
  const t=liveStage()
- if(!t||fileIndex<0&&!l.lock)return ''
+ if(!t)return ''
+ if(fileIndex<0&&!l.lock)return t.kind==='verdict'&&!salonMissing(a).length?'chest':''
  if(fileIndex<0)return t.id
  if(t.mode==='paint')return fileIndex===1?'glass':'luggage'
  return fileIndex===2&&t.mode==='clock'?'round':t.mode
@@ -1399,18 +1404,22 @@ function prepareLesson(panel            ){
 let dialStart=0,paintPointer=0
 function wireDiagram(s     ){
  const v=atLab(s,a),pig=selectedInk()
- const strands=screens.map(([color,pair],j)=>({color,pair,j})).filter(f=>f.color===pig)
- return join(strands,({color,pair,j},i)=>{
-  const [left,right]=[...pair].map(letter=>zone('N'+(1+letters5.indexOf(letter))))
-  const y=303+i*51,x=(left.x+right.x)/2
-  const path='M'+left.x+' '+(left.y-38)+' Q'+left.x+' '+y+' '+x+' '+y+' T'+right.x+' '+(right.y-38)
-  const on=v[j]==='1'
-  return paintCommand('thread:'+j,'<path d="'+path+'" stroke="#543c38" stroke-width="12" fill="none"/><path d="'+path+'" stroke="'+(on?dryInk(color):'#fff9e6')+'" stroke-width="7" '+(on?'':'stroke-dasharray="10 5"')+' fill="none"/><path d="'+path+'" stroke="transparent" stroke-width="31" fill="none"/>')
- })+join(strands,({color,pair,j},i)=>{
-  const on=v[j]==='1',lx=[...pair].map(c=>zone('N'+(1+letters5.indexOf(c))).x)
-  const mid=(lx[0]+lx[1])/2,py=303+i*51
-  return paintCommand('thread:'+j,'<path d="M'+mid+' '+py+'v-6" fill="none"/><rect x="'+(mid-39)+'" y="'+(py-22)+'" width="78" height="44" rx="20" stroke="#573735" stroke-width="3" fill="'+(on?dryInk(color):'#fff7dd')+'"/>'+textMark(mid,py,pair+(on?'✓':''),23))
+ // Deux attaches distinctes par fil. Les étiquettes sont rendues au-dessus de tous les fils.
+ const links=screens.map(([color,pair],j)=>{
+  const y=[222,281,340][[1,4,2].indexOf(color)]
+  const x=[728,600,856,530,795,660,690,871][j]
+  const on=v[j]==='1',muted=pig>0&&pig!==color&&!on
+  const path=join([...pair],(c,i)=>{
+   const z=zone('N'+(1+letters5.indexOf(c))),end=z.x+(j%3-1)*11,top=z.y-48
+   return 'M'+(x+(i?32:-32))+' '+y+' Q'+end+' '+(y+6)+' '+end+' '+top
+  })
+  return {x,y,path,color,pair,on,j,muted}
  })
+ const cords=join(links,({path,color,j,on,muted})=>paintCommand('thread:'+j,
+  '<g opacity="'+(muted?.36:1)+'" fill="none" stroke-linecap="round"><path d="'+path+'" stroke="#49382d" stroke-width="'+(on?12:7)+'"/><path d="'+path+'" stroke="'+dryInk(color)+'" stroke-width="'+(on?8:4)+'" '+(on?'':'stroke-dasharray="6 6"')+'/></g>'))
+ return cords+join(links,({x,y,color,pair,on,j,muted})=>paintCommand('thread:'+j,
+  '<rect x="'+(x-43)+'" y="'+(y-24)+'" width="86" height="48" rx="18" stroke="#483129" stroke-width="3" fill="'+(on?dryInk(color):'#fff9e9')+'"/>'+
+  (on?'':dotInk(x-28,y,color,10))+textMark(x+(on?0:10),y,pair+(on?'✓':''),23)))
 }
 function wireBoard(s     ){
  const v=atLab(s,a),pig=selectedInk()
@@ -1420,14 +1429,6 @@ function wireBoard(s     ){
 }
 function mixStrip(){
  return '<div class="mixStrip">'+join([[1,4],[4,2],[2,1]],([x,y])=>'<span>'+bubble(x)+'+'+bubble(y)+'='+bubble(blend(x,y))+'<b>'+hue(blend(x,y))+'</b></span>')+'</div>'
-}
-function lensRing(){
- const point=scene(l.mural).xy(a.prints[4])
- return '<div class="lensRing"><b>Comète '+point+'</b>'+btn('dial','↻ Décaler','secondary',false,'Tourner les quatre symboles')+
- '<div class="fourStops">'+join(range(4),i=>{
-  const key=(i+7-dialStart)%4,n=a.colors[l.lock[key]]
-  return '<span><b>'+(i+1)+'</b>'+pic(paths[key])+bubble(n)+'<small>'+['Horloge','Planète','Lanterne','Fiole'][key]+'</small></span>'
- })+'</div></div>'
 }
 function lensDialArt(){
  const x=590,y=699
@@ -1492,33 +1493,18 @@ function evidenceRow(label,values,keys=[]){
 function crossPanel(t,g){
  const c=g.layers,mode=t.mode
  if(mode==='messenger')return '<div class="testimony"><span>'+bubble(2)+'Vrai · copie</span><span>'+bubble(1)+'Faux · inverse</span></div><small>Pars de la couleur de l’heure. Les pattes sont vues de face.</small>'+inkTracks(t,g)
+ if(g.step===2)return conclusionTabs(t,g)
  const k=evidenceTab,labels=t.keys
  const tabs='<div class="tabsInk">'+join(labels,(key,i)=>btn('evidenceTab:'+i,bubble(c[g.step][i])+key,i===k?'opened':'',false,key+' · Voir les preuves'))+'</div>'
  let clue=t.rules[k],body=''
- if(mode==='final'){
-  const names=c[0].map((n,i)=>letters5[i]+' · '+file().cast[pigments.indexOf(n)])
-  if(k===0)body=evidenceRow('Étoiles',c[5])+'<div class="tally"><b>Cordes</b>'+join(knots(c[4]),n=>'<span>'+['○○','●○','●●'][n]+'</span>')+'</div>'
-  else body='<div class="stageLedger">'+join(names,(name,i)=>'<span><b>'+name+'</b>'+bubble(c[0][i])+(k===1?'Lampe ':'Siège '+(i+1)+' ')+bubble(c[k===1?1:3][i])+'</span>')+'</div>'
- }
- if(mode==='signature'){
-  const shapes=['★','☾','♥','◆','✿','♢']
-  if(k===1)body=evidenceRow('Poteau 1',[c[3][0]],[''])+evidenceRow('Vitres',c[1],shapes)+workshop(t,g)+paintEvidence(t,c[g.step])
-  else if(k===0)body=evidenceRow('Négatif',c[4],['Ciel','Soleil','Pic','Colline'])
-  else if(k===2)body=evidenceRow('Roses',c[5],['↖','↗','↘','↙'])
-  else body=evidenceRow('Portrait',c[6],['Fond','Cheveux','Visage','Habit'])
- }
  if(mode==='seal'){
   const letters=[...'ABCDEF']
   if(k===0)body=evidenceRow('Clés',c[0],c[0].map((n,i)=>(i+1)+' '+file().cast[pigments.indexOf(n)]))+evidenceRow('Valises',c[1])
   if(k===1)body=evidenceRow('Chat',c[7],letters)
   if(k===2)body=evidenceRow('Appels',c[4],letters)+evidenceRow('Fenêtre',c[5],['1 Ciel','2 Disque','3 Mont','4 Neige','5 Colline'])
  }
- if(mode==='decode'){
-  clue=t.rules[k+3]
-  body='<div class="verdictRules">'+join(c[6],(n,i)=>'<span>'+bubble(n)+['★ gauche','Plaque','★ droite'][i]+' · '+[t.rules[2],'Appel de même couleur.','Valise de même famille.'][i]+'</span>')+'<small>Froides · Ciel, Sauge, Lilas. Chaudes · Fraise, Miel, Pêche.</small></div>'+workshop(t,g)
- }
  const allRules='<div class="overviewRules">'+join(labels,(label,i)=>{
-  const rule=t.rules[mode==='decode'?i+3:i]
+  const rule=t.rules[i]
   return '<p class="'+(k===i?'focusRule':'')+'">'+(mode==='seal'?'<b>'+label+' · </b>':'')+rule+'</p>'
  })+'</div>'
  return allRules+tabs+'<div class="leadCard"><p>'+clue+'</p>'+body+'</div>'
@@ -1548,8 +1534,8 @@ function clockSteps(v       ){
  const state=t.length===4?'Tour terminé':(pending?'En attente de ':'À peindre · ')+letters5[t.length]
  return '<div class="timeTrack" role="status"><strong>Aiguille · '+math+' &nbsp; ↻ &nbsp; '+state+'</strong><div>'+join(range(4),i=>{
   const n=+v[i],at=t[i]
-  return '<span class="'+(i===t.length?'nextStop':at===5?'badStop':'')+'">'+letters5[i]+(n?' +'+hours[n]+' h':'')+'<b>'+(at===undefined?(n?'En attente':'—'):at+' h')+'</b></span>'
- })+'</div><small>'+[4,7].map(h=>(t.includes(h)?'✓ ':'○ ')+h+' h').join('　')+'　× 5 h interdit</small></div>'
+  return btn('dab:H'+(i+1),letters5[i]+(n?' +'+hours[n]+' h':'')+'<b>'+(at===undefined?(n?'En attente':'—'):at+' h')+'</b>',i===t.length?'nextStop':at===5?'badStop':'',false,'Saut '+letters5[i]+' · '+(n?hue(n):'à peindre'))
+ })+'</div><small>'+[4,7].map(h=>(t.includes(h)?'✓ ':'○ ')+h+' h').join('　')+'　× 5 h　·　Touche A à D pour corriger</small></div>'
 }
 function eclipseCards(){
  return '<div class="eclipses">'+join(eclipses,([ids,tones],i)=>{
@@ -1573,7 +1559,7 @@ function sectorPicker(){
 function sectorBadge(n       ){
  const active=sector===n
  return '<g pointer-events="none" stroke="none">'+(active?'<rect x="3" y="3" width="58" height="58" fill="#e9ac28" fill-opacity=".26" stroke="#c57a18" stroke-width="2" rx="6"/>':'')+
- '<circle cx="14" cy="14" r="11" fill="'+(active?'#885119':'#f3dfb7')+'"/><text x="14" y="20" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="'+(active?'white':'#51392e')+'">'+n+'</text></g>'
+ '<circle data-sector-key="" pointer-events="all" cursor="pointer" cx="14" cy="14" r="11" fill="'+(active?'#885119':sectorEdge[n-1])+'"/><text x="14" y="20" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="'+'white'+'">'+n+'</text></g>'
 }
 // Attribution des cartouches du dessin source. Les calques de l’énigme active restent intacts.
 function legendOwner(node               ){
@@ -1640,6 +1626,136 @@ function moveHints(box                  ){
  })
  window.addEventListener('resize',()=>{if(pos)place(pos[0],pos[1])})
 }
+
+// parcours
+// Les seules données persistantes restent les pigments des quatre sauts.
+const sectorPaper=['#fff1c6','#dff0f7','#f7dad5','#e2f0d7','#ebe1f8']
+const sectorEdge=['#885020','#245775','#963c42','#315c37','#604988']
+function dialPath(times         ,i       ){
+ const tip=(h       )=>[210+145*Math.sin(h*Math.PI/6),603-145*Math.cos(h*Math.PI/6)].join(' ')
+ return times[i]?'M210 603L'+tip(times[i-1]||0)+'A145 145 0 0 1 '+tip(times[i])+'Z':'M210 603'
+}
+function dialSectors(svg              ,v       ){
+ const times=stops(v)
+ for(let i=0;i<4;i++){
+  const path=svg.querySelector('[data-zone="H'+(i+1)+'"]') 
+  path.setAttribute('d',dialPath(times,i))
+  path.setAttribute('stroke-width',times[i]?'4':'0')
+ }
+}
+
+// verdicts
+// Les dernières déductions utilisent uniquement les preuves déjà peintes.
+let casePage=-1
+const sealPage=()=>casePage<0?Number(!a.digits.includes(0)):casePage
+const inkWord=(n       )=>'<span class="inkWord">'+bubble(n)+hue(n)+'</span>'
+function salonFinal(){
+ const missing=salonMissing(a)
+ if(missing.length)return '<div class="need"><b>Indices à réunir</b>'+join(missing,id=>trail(step(id).object,true))+'</div>'
+ const page=sealPage(),symbols=litSigns(l.orderMarks,a.colors)
+ const tabs='<div class="caseTabs">'+join(['Le code','Le coupable'],(name,i)=>btn('dossier:'+i,(i+1)+' · '+name,i===page?'opened':''))+'</div>'
+ const code='<div class="codeBook"><b>La lampe donne l’ordre des motifs.</b><div class="motifOrder">'+join(symbols,({mark,key,n},i)=>'<span>'+bubble(n,n)+' '+signRune['ABC'.indexOf(key)]+' '+mark+'</span>')+'</div>'+
+ '<div class="codeWork"><div class="tinyQuilt">'+join(range(25),i=>{
+  const id='P'+(Math.floor(i/5)+1)+(1+i%5),idx=l.orderMarks.findIndex(m=>l.marks[m].includes(id))
+  return '<span style="background:'+dryInk(a.colors[id])+'" title="'+zone(id).label+' · '+hue(a.colors[id])+'">'+(idx<0?'':signRune[idx])+'</span>'
+ })+'</div><div><b>Sur les cases Fraise</b><p>Compte les lunes, puis les fleurs, puis les étoiles. Ignore les cases bleues.</p>'+btn('quilt','Agrandir la mosaïque','secondary')+'</div></div>'+
+ (has('code')?'<b>Code déjà peint · '+a.digits.join('')+'</b>':'<small>Choisis un nombre puis touche son emplacement sur le coffre.</small><div class="numberPots">'+join(range(5),i=>btn('countPot:'+(i+1),bubble(i+1,i+1),toolMode==='count'+(i+1)?'on':'',false,'Peindre le nombre '+(i+1)))+'</div><div class="notchKeys">'+join(symbols,({mark},i)=>btn('notch:'+i,mark+' · '+(a.digits[i]||'?'),pickZone==='notch'+i?'on':''))+'</div>')+'</div>'
+ const seat='<div class="sealBook"><b>La caméra a filmé le bracelet du coupable.</b><p>Son numéro de place est celui du panneau où se trouve Céleste sur le vitrail.</p>'+
+ '<div class="glassSeat">Vitrail · Céleste est dans le panneau <b>'+panelNumber(l,a)+'</b></div>'+
+ '<div class="witness">'+join(l.seats,(n,i)=>'<span>Place '+(i+1)+inkWord(n)+'<b>'+l.names[a.places.indexOf(i+1)]+'</b></span>')+'</div>'+
+ '<p>Choisis le bracelet de cette place et pose son sceau sur le portrait correspondant.</p>'+
+ '<div class="waxRow">'+join([1,2,3],n=>btn('wax:'+n,inkWord(n),braceletInks[a.proof-1]===n?'on':''))+'</div>'+
+ '<div class="waxRow">'+join(l.names,(name,i)=>btn('who:'+(i+1),name,a.who===i+1?'on':''))+'</div></div>'
+ return '<section class="twoProofs phase'+page+'">'+tabs+code+seat+validation(step('verdict'))+'</section>'
+}
+function lensGuide(textMode        ){
+ const coord=scene(l.mural).xy(a.prints[4])
+ const ring='<section class="starLens"><div class="lensTurn"><b>1 · Comète en '+coord+'</b>'+btn('dial','↻ Tourner','secondary',false,'Tourner les quatre objets')+'</div>'+
+ '<p>Place la fiole au numéro de la colonne de la comète. A = 1, B = 2, C = 3, D = 4.</p>'+
+ '<div class="turnTable">'+join(range(4),i=>{
+  const key=(i+7-dialStart)%4,n=a.colors[l.lock[key]]
+  return '<div><b>'+(i+1)+'</b>'+pic(paths[key])+'<small>'+['Saut B','Planète B','Lanterne C','Fiole A ↑'][key]+'</small>'+inkWord(n)+'</div>'
+ })+'</div><b>2 · Peins les lentilles 1 à 4.</b><p>Pour chaque objet, suis la flèche de sa couleur. Peins l’autre couleur au même numéro.</p>'+
+ '<div class="mirrorPairs">'+join(range(3),i=>'<div>'+[spectrum[i],spectrum[i+3]].map(n=>btn('pigment:'+n,inkWord(n),selectedInk()===n?'on':'')).join('<span aria-hidden="true">↔</span>')+'</div>')+'</div></section>'
+ const list='<div class="rays">'+join(a.digits,(n,i)=>btn('lens:'+i,'Lentille '+(i+1)+' · '+(n?hue(n):'Vierge')))+'</div>'
+ return ring+list+'<div class="row controls">'+btn('pigment:0',icon('erase')+'Gomme',selectedInk()===0?'sel':'')+btn('undo',icon('undo')+'Annuler','secondary',!historyStack.length)+'</div>'
+}
+const endActions=[
+ 'Le coupable partageait la lumière de Victor. Retrouve son masque en peignant les trois parties du piano.',
+ 'Le voleur a laissé sa signature dans deux vases. Peins les quatre zones du tableau central pour l’identifier.',
+ 'Les trois indices de l’enseigne désignent un seul voleur. Barre les innocents, puis peins les objets avec les couleurs de sa fiche.'
+]
+const endRules=[
+ ['Compte tous les nœuds noirs. Le total est le numéro de l’étoile dont tu dois copier la couleur.',
+  'Trouve l’autre artiste éclairé comme Victor. Peins la caisse de la couleur du masque de cet artiste.',
+  'Retrouve Victor dans la liste. Peins la banquette de la couleur de son siège.'],
+ ['Copie la couleur du ciel du petit paysage de gauche.',
+  'Repère les deux vitres de la couleur du poteau 1. Touche les deux vases de mêmes motifs, dans leur ordre de gauche à droite. Peins la montagne avec la couleur du suspect correspondant.',
+  'Copie la couleur de la rose du coin inférieur droit du cadre.',
+  'Copie la couleur du fond derrière le personnage du portrait.'],
+ ['Copie la couleur de la clé du voleur sur le registre.',
+  'Copie la couleur de son appel sur la plume.',
+  'Copie la couleur de sa valise sur la sonnette.']
+]
+const finalTags=[['I','II','III'],['1','2','3','4'],['I','II','III']]
+function conclusionTabs(t,g){
+ const k=evidenceTab,j=fileIndex,labels=t.keys
+ const tabs='<div class="tabsInk conclusionTabs">'+join(labels,(key,i)=>btn('evidenceTab:'+i,'<b>'+finalTags[j][i]+' · '+key+'</b>'+bubble(g.layers[2][i]),i===k?'opened':'',false,key+' · Voir les indices').replace('<button','<button aria-pressed="'+(k===i)+'"'))+'</div>'
+ const all='<div class="overviewRules">'+join(labels,(key,i)=>'<p class="'+(k===i?'focusRule':'')+'"><b>'+key+' · </b>'+endRules[j][i]+'</p>')+'</div>'
+ const body=j===0?pianoEvidence(g.layers,k):j===1?signatureEvidence(t,g,k):hotelEvidence(g.layers)
+ return all+tabs+'<div class="leadCard endClue"><p>'+endRules[j][k]+'</p>'+body+'</div>'
+}
+function pianoEvidence(c           ,k       ){
+ if(k===0)return '<div class="knotLine"><b>Nœuds</b>'+join(knots(c[4]),n=>'<span>'+['○○','●○','●●'][n]+'</span>')+'</div>'+
+ '<div class="fiveStars">'+join(c[5],(n,i)=>'<span>★ '+(i+1)+bubble(n)+hue(n)+'</span>')+'</div>'
+ const names=c[0].map(n=>file().cast[pigments.indexOf(n)])
+ return '<div class="pianoList '+(k===2?'chair':'')+'"><b>Artiste</b>'+(k===1?'<b>Lumière</b><b>Masque</b>':'<b>Siège</b>')+
+ join(names,(name,i)=>'<strong>'+name+'</strong>'+(k===1?inkWord(c[1][i])+inkWord(c[0][i]):inkWord(c[3][i])))+'</div>'
+}
+function signatureEvidence(t,g,k       ){
+ const c=g.layers
+ if(k!==1){
+  const [values,labels]=k===0?[c[4],['Ciel','Soleil','Pic','Colline']]:k===2?[c[5],['↖ Haut G','↗ Haut D','↘ Bas D','↙ Bas G']]:[c[6],['Fond','Cheveux','Visage','Habit']]
+  return '<div class="sourceFour">'+join(values,(n,i)=>'<span>'+labels[i]+bubble(n)+hue(n)+'</span>')+'</div>'
+ }
+ const names=rooms[1].marks,order=[2,4,0,5,1,3]
+ const match=signatureCards.find(([,x,y])=>x===proofPair[0]&&y===proofPair[1])
+ const result=match?'Signature de '+match[0]+' · '+inkWord(+match[3]):proofPair.length===2?'Aucune signature. Vérifie les motifs et leur ordre.':'Choisis deux vases · '+proofPair.length+' / 2'
+ return '<div class="signSource"><b>Vitres · couleur du poteau 1</b>'+inkWord(c[3][0])+'</div>'+
+ '<div class="sixMarks">'+join(order,i=>'<span>'+bubble(c[1][i])+names[i]+'</span>')+'</div>'+
+ '<b>Vases de gauche à droite</b><div class="sixMarks">'+join(c[0],(n,i)=>btn('proofInk:'+n,bubble(n,proofPair.includes(n)?proofPair.indexOf(n)+1:'')+names[i],proofPair.includes(n)?'marked':''))+'</div>'+
+ '<div class="signSource" role="status"><strong>'+result+'</strong>'+btn('clearPair','Effacer','secondary')+'</div>'+
+ '<details class="register"><summary>Comparer les cinq signatures</summary>'+paintEvidence(t,c[2])+'</details>'
+}
+function hotelEvidence(c           ){
+ const hues=c[6]
+ const rules=['Clé différente de','Appel identique à','Valise de la même famille que']
+ return '<div class="hotelSigns">'+join(hues,(n,i)=>'<span><b>'+['★ gauche','Plaque','★ droite'][i]+'</b>'+rules[i]+inkWord(n)+'</span>')+'</div>'+
+ '<small>Froides · Ciel, Sauge, Lilas. Chaudes · Fraise, Miel, Pêche.</small>'+
+ '<div class="hotelList"><div><b>Suspect</b><b>Clé</b><b>Appel</b><b>Valise</b></div>'+
+ join(range(6),i=>{
+  const name=file().cast[pigments.indexOf(c[0][i])],off=memoMarks.has('sus'+i)
+  return btn('noteOff:sus'+i,'<b>'+(off?'× ':'')+name+'</b>'+[0,4,1].map(m=>bubble(c[m][i])).join(''),off?'eliminated':'',false,name+' · clé '+hue(c[0][i])+' · appel '+hue(c[4][i])+' · valise '+hue(c[1][i])).replace('<button','<button aria-pressed="'+off+'"')
+ })+'</div>'
+}
+const endTips=[
+ [
+  ['Les cercles noirs sont les nœuds à compter. Les cercles vides ne comptent pas.','Additionne les nœuds des cinq cordes, même si deux sont sur la même corde. Cherche cette somme dans la rangée des étoiles.'],
+  ['Commence dans la colonne Lumière, à la ligne de Victor.','Une autre ligne porte la même lumière. Sur cette ligne, lis la dernière colonne pour savoir quel pot utiliser.'],
+  ['Le siège recherché est celui de la victime.','Cherche le nom de Victor et lis la couleur du siège sur la même ligne. Son masque ne sert pas ici.']
+ ],
+ [
+  ['Le petit paysage de gauche est celui du négatif.','Lis la première couleur sous Ciel. Elle a déjà été inversée. Recopie-la telle quelle.'],
+  ['Le même motif peut changer de place entre la vitre et le vase.','Les vitres Miel montrent une fleur et une lune. Sur les socles, la lune vient en premier. Touche ces deux vases dans cet ordre.'],
+  ['Oriente-toi comme sur le cadre que tu as restauré.','La flèche ↘ indique le coin inférieur droit. Recopie sa rose sans refaire de rotation.'],
+  ['Cherche la surface qui entoure le visage du portrait.','Le fond est la première des quatre teintes. Le soleil reprend directement cette couleur.']
+ ],
+ [
+  ['Commence par la plaque centrale et la colonne Appel.','Barre les appels qui diffèrent de la plaque. Écarte ensuite les valises de la mauvaise famille et les clés identiques à l’étoile gauche. Recopie la clé restante.'],
+  ['Le registre, la plume et la sonnette appartiennent à une seule ligne.','Sur la fiche restante, la colonne Appel donne la couleur de la plume. Elle doit correspondre à la plaque.'],
+  ['Deux couleurs d’une même famille peuvent être différentes.','Regarde la dernière colonne de la fiche retenue. Copie la couleur exacte de sa valise, même si elle diffère de celle de l’étoile droite.']
+ ]
+]
 
 // app
 
@@ -1879,16 +1995,16 @@ function muralSVG(v      ,g     ,playing=false){
  return '<g transform="translate('+(x-w/2)+' '+(y-w/2)+') scale('+scale+')" stroke-width="2" stroke="#48372e"><rect x="-7" y="-7" width="'+(size+14)+'" height="'+(size+14)+'" rx="13" fill="#fffdf7" stroke-width="6"/>'+join(range(n),i=>label(56+i*64,18,letters5[i])+label(12,62+i*64,i+1))+join(cells,k=>{
   const r=row(k),b=col(k),j=g.prints.indexOf(k),p=room(k)
   const taken=playing&&j===-1&&g.prints.some((t,h)=>t>=0&&h!==g.brush-1&&cross(t,k))
-  const fill=j>=0?v.palette[c.inks[j]-1].hex:'#fffdf8'
+  const fill=j>=0?v.palette[c.inks[j]-1].hex:playing&&v.lock?sectorPaper[p]:'#fffdf8'
   const edges=border.filter((_,i)=>[r===0||room(k-n)!==p,b===n-1||room(k+1)!==p,r===n-1||room(k+n)!==p,b===0||room(k-1)!==p][i])
-  return '<g data-print="'+k+'" transform="translate('+(24+b*64)+' '+(24+r*64)+')"><rect width="64" height="64" fill-opacity="'+(playing&&draftPaint&&j>=0&&states[l.id].prints[j]!==k?.5:1)+'" fill="'+fill+'" stroke="#b09b85"/>'+
+  return '<g data-sector="'+(p+1)+'" data-print="'+k+'" transform="translate('+(24+b*64)+' '+(24+r*64)+')"><rect width="64" height="64" fill-opacity="'+(playing&&draftPaint&&j>=0&&states[l.id].prints[j]!==k?.5:1)+'" fill="'+fill+'" stroke="#b09b85"/>'+
   (items[k]?'<path d="M22 22L46 46M46 22L22 46" stroke-width="5"/>':j>=0?'<path d="M33 8Q36 28 56 33Q36 38 33 57Q30 38 10 33Q30 28 33 8Z" fill="#fff9ef"/>'+label(33,40,c.cast[j][0],19):taken?'<path d="M13 53L54 12M29 56L55 30" stroke="#d7ccc1"/>':'')+
   (playing&&v.lock?sectorBadge(p+1):label(12,17,p+1,14))+(edges.length?'<path d="M'+edges.join('M')+'" fill="none" stroke-width="4"/>':'')+'</g>'
  })+'</g>'
 }
 function muralTools(list=false){
  const c=l.mural,m=scene(c)
- return (l.lock?sectorPicker():'')+'<div class="stains">'+join(c.cast,(name,i)=>{
+ return (l.lock&&list?sectorPicker():'')+'<div class="stains">'+join(c.cast,(name,i)=>{
   const k=a.prints[i],n=c.inks[i]
   return btn('tint:'+i,bubble(n,name[0])+'<span><b>'+name+' · '+hue(n)+'</b>'+c.hints[i]+'</span><b>'+(k<0?'–':m.xy(k))+'</b>',a.brush===i+1?'lit':'')
  })+'</div>'+(list?'<div class="gridClues">'+join(m.cells,k=>m.items[k]?'':btn('spot:'+k,m.xy(k)+' · '+(l.lock?'Secteur ':'Panneau ')+(m.room(k)+1)+' · '+(c.cast[a.prints.indexOf(k)]||'Vierge'),'choice'))+'</div>':'')+
@@ -1914,6 +2030,7 @@ function draw(){
  svg.querySelector('.windowGrid') .innerHTML=muralSVG(l,a,!full&&s?.kind==='trace')
  const live=instrument?beam(s.id,atLab(s,a)):[]
  if(l.lock){
+  dialSectors(svg,atLab(step('clock'),a))
   const hands=svg.querySelector            ('.hands') 
   hands.style.display=instrument?.id==='clock'?'none':''
   hands.setAttribute('d',has('clock')?'M210 603V475':'M174 528L210 603L324 566')
@@ -2128,7 +2245,7 @@ function panel(){
  ${deskTools()}${message?'<div class="'+(error?'warn':'notice')+'">'+message+'</div>':''}
  ${end?'<div class="success"><h3>'+icon('check')+' Piste résolue</h3>'+reveal(finishedBy[a.active])+'</div>':
  d?'<p>'+ (a.free?(l.lock&&!has('verdict')?'Peins le décor. Touche un instrument pour reprendre son énigme.':'Choisis une couleur et touche le dessin, même sur les objets des énigmes. Tes réponses restent intactes.'):'Touche un numéro pour le colorier.<span class="extraTip"> Choisis une pastille pour repérer les zones de même numéro.</span>')+'</p>'+palette()+(a.free?finishingTouches():'')+(a.free&&(!l.lock||has('verdict'))?'<p class="detailCount">Les énigmes affichent leurs propres couleurs. Retrouve les tiennes sur la toile.</p>':'')+progress():
- s?(s.id==='patch'?patchGuide(s):'<p class="prompt">'+s.prompt+'</p>')+
+ s?(s.id==='patch'?patchGuide(s):'<p class="prompt">'+(s.kind==='verdict'?'Les livres désignent le coffre. Peins son code, puis identifie le coupable.':s.prompt)+'</p>')+
  (s.rules.length&&s.id!=='patch'?'<div class="desktopRules '+(['lamp','pins'].includes(s.id)?'always':'')+'">'+rules(s)+'</div>':'')+
  (a.pinned!==''&&s.rules[+a.pinned]&&!['lamp','pins'].includes(s.id)?btn('pin:'+a.pinned,icon('pin')+'<span>'+ruleBody(s.rules[+a.pinned])+'</span>','pin'):'')+answer(s):''}
  ${!pending('verdict').length&&!has('verdict')&&!['scope','chest','verdict'].includes(a.active)?btn(l.lock?'open:scope':'open:chest',l.lock?'Régler le télescope':'Rendre mon verdict','primary'):''}
@@ -2163,7 +2280,7 @@ function hint(){
  const s=current() ,d=derived(l,a),h=s.help.slice()
  if(s.kind==='verdict'){
   if(salonMissing(a).length)return salonFinal()
-  return '<p>'+['Compte uniquement les symboles sur les cases Fraise. Lis le rapport pour trouver le bracelet filmé.','Lis les symboles par pot croissant. Le numéro du panneau de Céleste donne la place. Recopie la couleur de son bracelet sur le bon portrait.',d.digits.join('')+' · '+l.names[d.who-1]+' · '+l.proofs[d.proof-1]][helpPage]+'</p>'+(helpPage===2?'':btn('more',helpPage===0?'Expliquer':'Voir la réponse','secondary'))
+  return '<p>'+[sealPage()?'Le numéro du panneau de Céleste correspond à une place à table. Regarde le bracelet à cette place.':'Repère la lune sur la lampe. Le chiffre à peindre est le nombre de lunes sur fond Fraise, pas le numéro du pot de la lampe.',sealPage()?'Cherche le numéro du panneau commun dans le plan de table. Utilise le bracelet de cette place sur le portrait qui porte la même broche.':'Pour la première encoche, cherche les lunes sur les cases rouges. Une seule convient. Peins le nombre 1, puis fais la même chose pour les deux autres motifs.',d.digits.join('')+' · '+l.names[d.who-1]+' · '+l.proofs[d.proof-1]][helpPage]+'</p>'+(helpPage===2?'':btn('more',helpPage===0?'Expliquer':'Voir la réponse','secondary'))
  }
  if(s.kind==='code'&&!available(s,a))return chestClues()
  if(!available(s,a))return '<p>Commence par rassembler les indices manquants.</p>'+join(pending(s.id),id=>trail(step(id).object))
@@ -2270,7 +2387,7 @@ function hit(k       ){
   if(!s)return
   if(s.kind==='instrument'){
    const i=s.zones.indexOf(k)
-   if(selectedInk()<0){if(s.id!=='lights'){pickZone=k;say(z.label+' · Choisis la couleur.')}else say('Choisis une peinture pour faire apparaître ses fils.');return}
+   if(selectedInk()<0){if(s.id!=='lights'){pickZone=k;say(z.label+' · Choisis la couleur.')}else say('Touche un fil ou son étiquette pour colorer les deux lanternes.');return}
    if(s.id==='lights'){paintLight(s,i);return}
    if(i>=0){lastTouch=k;dab(s,i)}
    return
@@ -2344,18 +2461,18 @@ function gameCommand(cmd       ){
   case 'help':if(!s)return;helpPage=0;modal='help';a.help[s .id]=Math.max(1,a.help[s .id]||0);break
   case 'more':helpPage=Math.min(2,helpPage+1);a.help[s .id]=Math.max(a.help[s .id],helpPage+1);break
   case 'zone':hit(v);break
-  case 'tint':if(s?.kind==='trace'){a.brush=n+1;if(pickZone){paintMural(+pickZone);pickZone=''}}break
+  case 'tint':if(s?.kind==='trace'){sector=0;a.brush=n+1;if(pickZone){paintMural(+pickZone);pickZone=''}}break
   case 'spot':if(s?.kind==='trace')paintMural(n);break
   case 'thread':if(s?.id==='lights'&&screens[n]){sel='ink'+screens[n][0];dab(s,n)}break
   case 'pigment':sel='ink'+n;if(pickZone){const k=pickZone;pickZone='';if(k.startsWith('lens')){act('lens:'+k.slice(4));return}else hit(k)}announce(n?'Pinceau · '+hue(n):'Gomme');break
   case 'lens':if(s?.kind==='lock'&&available(s,a)&&n>=0&&n<4){
    const pigment=selectedInk()
-   if(pigment<0){pickZone='lens'+n;say('Lentille '+(n+1)+' · Choisis une couleur sur le cercle.');break}
+   if(pigment<0){pickZone='lens'+n;say('Lentille '+(n+1)+' · Choisis une couleur dans les paires.');break}
    if(a.digits[n]!==pigment){snapshot();a.digits[n]=pigment}
    announce('Lentille '+(n+1)+' · '+(pigment?hue(pigment):'Vierge'))
   }break
   case 'dab':if(s?.kind==='instrument')hit(v);break
-  case 'sector':sector=sector===n?0:n;break
+  case 'sector':sector=sector===n?0:n;pickZone='';break
   case 'eclipse':if(line===n){line=duo;duo=-1}else if(duo===n)duo=-1;else{duo=line;line=n}break
   case 'labReset':if(s?.kind==='instrument')dab(s,-1);break
   case 'validate':{
@@ -2410,7 +2527,7 @@ function gameCommand(cmd       ){
   case 'remove':a.letters.pop();break
   case 'person':person=n;break
   case 'seat':if(person){a.places=a.places.map(x=>x===n?0:x);a.places[person-1]=n;person=0}break
-  case 'who':a.who=n;break
+  case 'who':casePage=1;a.who=n;break
   case 'proof':a.proof=n;break
   case 'search':{
    if(a.number<1||!numberLeft(a.number).length)a.number=nextNumber(Math.max(0,a.number))
@@ -2468,7 +2585,10 @@ function tap(t        ,point         ){
  if(t.closest('.windowGrid')){
   if(a.active!=='trace'){act('open:trace');return}
   const k=t.closest            ('[data-print]')?.dataset.print
-  if(k!==undefined)act('spot:'+k)
+  if(k!==undefined){
+   if(l.lock&&(a.brush===0||t.closest("[data-sector-key]"))){act('sector:'+(scene(l.mural).room(+k)+1));return}
+   act('spot:'+k)
+  }
   return
  }
  const lens=t.closest            ('[data-lens]')?.dataset.lens
@@ -2485,6 +2605,11 @@ function tap(t        ,point         ){
   if(point.x>=334&&point.x<669&&point.y>=714&&point.y<1049){
    act('zone:P'+(1+Math.floor((point.y-714)/67))+(1+Math.floor((point.x-334)/67)));return
   }
+ }
+ if(l.lock&&a.active==='clock'&&!isDecor()&&Math.hypot(point.x-210,point.y-603)<=193&&!t.closest('[data-zone]')){
+  const index=stops(atLab(step('clock'),a)).length
+  if(index<4)act('dab:H'+(index+1))
+  return
  }
  const group=t.closest            ('[data-object]')?.dataset.object
  if(l.lock&&group==='scope'&&isDecor()&&!has('verdict')&&/^T5[5-8]$/.test(t.closest            ('[data-detail]')?.dataset.detail||'')){act('open:scope');return}
@@ -2505,7 +2630,10 @@ function tap(t        ,point         ){
  let k=t.closest            ('[data-zone]')?.dataset.zone
  if(l.lock&&['orbits','lights','vials','clock'].includes(group)&&!k){
   const ranked=l.zones.filter(z=>z.group===group).map(z=>({id:z.id,d:Math.hypot(point.x-z.x,point.y-z.y)})).sort((u,v)=>u.d-v.d)
-  if(ranked[0].d<=(group==='clock'?87:63))k=ranked[0].id
+  if(group==='clock'){
+   const i=stops(atLab(step('clock'),a)).length
+   if(i<4)k='H'+(i+1)
+  }else if(ranked[0].d<=63)k=ranked[0].id
  }
  if(group==='portraits')k='D'+Math.max(1,Math.min(3,Math.floor((point.x-356)/211)+1))
  if(group==='books')k=t.closest            ('[data-book]')?.dataset.book

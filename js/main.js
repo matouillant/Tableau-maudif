@@ -1,4 +1,4 @@
-import {launch} from './ui.js?v=25'
+import {launch} from './ui.js?v=26'
 
 async function resource(name) {
  const url=new URL('./niveaux/'+name,document.baseURI)
