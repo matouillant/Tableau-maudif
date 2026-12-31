@@ -1,0 +1,93 @@
+#panel button.learnPaint{float:right;display:inline-flex;min-height:36px;margin:0 0 3px 8px;padding:4px 9px;border-radius:12px;border:1px solid #c6aa76;background:#fff2cf;color:#684023;font:800 .85rem/1.1 Nunito,sans-serif}
+#panel button.learnPaint:hover{background:#ffdf91}
+.littleLesson{display:grid;gap:14px;padding:8px 2px}
+.littleLesson small{font-weight:800;color:#956338;letter-spacing:.07em;text-transform:uppercase}
+.littleLesson h3{margin:0;color:#236459;font:700 1.25rem Fraunces,serif}
+.paperDemo{background:repeating-linear-gradient(#fff8e6 0 31px,#eddfc9 31px 32px);border:1px solid #ddbd86;border-radius:16px;padding:14px 6px;box-shadow:0 4px 0 #c4a36a4a;font-weight:800}
+.paperDemo>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;min-height:44px;white-space:pre-wrap;gap:9px}
+.paperDemo .hue{width:29px;height:29px;display:block}
+#app.phone:not([data-canvas="0"]) .phoneTop h2 .stageTitle{line-height:1.04;padding-block:0;max-height:44px}
+@media(max-width:400px){#app.phone:not([data-canvas="0"]) .phoneTop .stageTitle{font-size:.98rem}}
+.threadTray,.pulls,.mixStrip,.mirrorRail,.fourStops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.threadTray>div,.pulls button,.mirrorRail,.lensRing,.compass{background:#f9ecd4;border:1px solid #dbbd91;border-radius:13px;padding:5px;text-align:center}
+.threadTray .hot{background:#ffefb5;border-color:#946321}
+.threadTray b,.threadTray>div>div,.mixStrip span,.pulls span,.compass>div+div>div,.lensRing,.mirrorRail>span{display:flex;align-items:center;justify-content:center;gap:3px}
+.threadTray b{margin-bottom:4px;font-size:.87rem}
+.threadTray button,.mirrorRail button,.compass button{min-width:0;min-height:42px;padding:3px;flex:1;background:#fffcf4;border:1px solid #c9ab7a;border-radius:10px;font-weight:800;font-size:.88rem}
+.threadTray button.woven,.mirrorRail button,.compass button.north{background:#246359;color:white;border-color:#246359}
+.threadTray button.woven{text-decoration:underline;text-underline-offset:4px}
+#panel :is(.threadTray,.mixStrip,.pulls,.fourStops,.mirrorRail,.paintDisk) .hue{display:inline-flex;flex:none;width:20px;min-width:20px;height:20px;margin:0}
+#panel .mixStrip{gap:2px;font-size:.86rem}
+.pulls{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pulls .pullCord,.mirrorRail>span,.fourStops span{display:flex;align-items:center;flex-direction:column;gap:3px;line-height:1.15;min-width:0;padding:5px 1px}
+.pulls small{font-size:.84rem;letter-spacing:1px}
+.mirrorRail{grid-template-columns:42px repeat(5,minmax(0,1fr)) 42px;align-items:center}
+.lensRing{flex-wrap:wrap;justify-content:space-between;font-size:.9rem}
+.lensRing>button{padding:4px 10px;min-height:38px}
+.fourStops{grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+.fourStops span{display:grid;grid-template-columns:repeat(3,auto);align-items:center;justify-content:center;gap:2px;background:#fffaf0;border-radius:10px}
+.fourStops small{grid-column:1/-1;font-size:.8rem}
+.fourStops .pic{width:24px;height:24px}
+.compass{display:flex;align-items:center;justify-content:center;gap:14px}
+.paintDisk{position:relative;width:158px;max-width:54%;aspect-ratio:1;display:grid;place-items:center;flex:none;background:radial-gradient(circle,#fff8eb 47%,#bd9057 48% 50%,transparent 51%)}
+.paintDisk>b{font:700 29px Fraunces,serif;color:#916440}
+.paintDisk span{position:absolute;transform:translate(-50%,-50%)}
+.paintDisk span button{border-radius:50%;width:40px;min-height:40px}
+#panel .paintDisk .hue{width:27px;height:27px}
+.compass>div+div{display:grid;gap:5px;width:125px}
+.compass button.secondary{background:#275f54;color:white}
+@media(max-width:370px){
+ .threadTray>div{padding:3px 1px}
+ .threadTray button{font-size:.78rem;padding:0}
+ #panel :is(.pulls,.mixStrip,.fourStops) .hue{width:16px;min-width:16px;height:16px}
+ .fourStops small{font-size:.73rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ .pullCord:active{transform:translateY(4px)}
+ .mirrorRail button:active,.paintDisk button:active{transform:scale(.92)}
+}
+.tabsInk,.verdictRules,.inkSource,.inkSource>div,.inkSource span,.testimony,.testimony span,.opposites,.opposites span,.tally,.stageLedger span,.verdictRules span,.footpath button span{display:flex;align-items:center;gap:5px}
+.tabsInk{gap:4px}
+.tabsInk button{border:1px solid #d5b286;min-height:44px;min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;line-height:1.05;font-size:.86rem;padding:5px 1px;border-radius:12px;background:#fffaed}
+.tabsInk button.opened{background:#236359;color:white;border-color:#1d503f}
+.leadCard,.footpath,.tally,.verdictRules{padding:9px;border-radius:12px;background:#f6e8ce}
+.leadCard{display:grid;gap:7px;min-width:0}
+.leadCard>p{font-weight:700;margin:0}
+.inkSource{font-size:.85rem;line-height:1.1;border-top:1px solid #ba8f6244;padding-top:5px}
+.inkSource>div{flex:1;flex-wrap:wrap;justify-content:space-around;gap:4px}
+.inkSource span{gap:2px;padding:2px}
+.tally,.testimony,.opposites{justify-content:space-around;flex-wrap:wrap;font-size:.88rem}
+.stageLedger{display:grid;gap:5px}
+.stageLedger span{justify-content:space-between;font-size:.9rem}
+.stageLedger b{min-width:6em}
+.leadCard .verdictRules{display:grid;font-size:.88rem;padding:0;gap:5px;line-height:1.16}
+.leadCard .suspects{margin:0;padding:0}
+#panel :is(.inkSource,.tabsInk,.verdictRules,.testimony,.opposites,.stageLedger,.footpath) .hue{display:inline-flex;margin:0;width:19px;height:19px;min-width:19px}
+.testimony{font-weight:800;color:#5a362a}
+.footpath{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px}
+.footpath button{position:relative;display:grid;grid-template-columns:1fr auto;align-content:center;justify-items:center;line-height:1.1;background:#fffaf0;border:1px solid #d8b27f;border-radius:10px;padding:6px 2px;gap:4px 1px;font-size:.84rem;min-height:77px;min-width:0}
+.footpath button span{font-size:.79rem;gap:2px;white-space:nowrap}
+.footpath .paw{grid-column:2;grid-row:1/3;align-self:center;width:34px;transform:rotate(12deg)}
+.footpath button:nth-child(odd) .paw{transform:rotate(-12deg)}
+.footpath button b{grid-column:1/-1}
+.footpath .traced{background:#fff0bf;box-shadow:inset 0 0 0 2px #327563}
+#panel .footpath .hue{width:15px;height:15px;min-width:15px}
+@media(max-width:355px){
+ .footpath .paw{width:24px}
+ .footpath button span{font-size:.73rem}
+ .footpath button b{font-size:.75rem}
+ #panel .tabsInk button{font-size:.76rem}
+}
+#panel .lensRing>button{width:auto}
+#panel .compass button{width:auto}
+#app.phone.fitted:not(.reading) #panel .compass{gap:8px;padding:3px}
+#app.phone.fitted:not(.reading) #panel .paintDisk{width:135px}
+#app.phone.fitted:not(.reading) #panel .paintDisk button{width:35px;min-height:35px}
+#app.phone.fitted:not(.reading) #panel .paintDisk .hue{height:23px;width:23px}
+#panel .verdictRules small{font-size:.84rem;line-height:1.15}
+#panel .leadCard .verdictRules{gap:3px}
+#panel .leadCard .verdictRules span{font-size:.86rem}
+#panel .leadCard .suspects b,#panel .leadCard .suspects small{line-height:1.1}
+#panel .leadCard .suspects small{font-size:.8rem}
+#app.phone.fitted:not(.reading) #panel .leadCard{gap:5px;padding:6px}
+#app.phone .lensRing button.secondary{width:auto!important}

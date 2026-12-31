@@ -1,7 +1,9 @@
-import {launch} from './ui.js?v=21'
+import {launch} from './ui.js?v=24'
 
 async function resource(name) {
- const response=await fetch('./niveaux/'+name)
+ const url=new URL('./niveaux/'+name,document.baseURI)
+ if(name==='catalogue.json')url.search=new URL(import.meta.url).search
+ const response=await fetch(url)
  if(!response.ok)throw Error(name+' · '+response.status)
  return name.endsWith('.json') ? response.json() : response.text()
 }

@@ -1,6 +1,6 @@
-import {panelNumber,braceletInks,lensOrder,litSigns} from './deductions.js?v=21'
-import {traceIssue,restoreTrace} from './cases.js?v=21'
-import {instruments,labValid,opposite,labIssue,atLab} from './prism.js?v=21'
+import {panelNumber,braceletInks,lensOrder,litSigns} from './deductions.js?v=24'
+import {traceIssue,restoreTrace} from './cases.js?v=24'
+import {instruments,labValid,opposite,labIssue,atLab} from './prism.js?v=24'
                                          
                                                                                                                                 
                                                                                                                                  
