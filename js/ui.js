@@ -1350,7 +1350,7 @@ function fitPhone(){
 // guides
 // Les exemples sont de petites situations indépendantes. Ils ne lisent jamais la cible.
 const lessons={
- clock:['Lis de gauche à droite','0 h •4 +4 h → 4 h','Un pot représente une durée. Ajoute-la à l’heure déjà atteinte.'],
+ clock:['Lis de gauche à droite','3 h •4 +'+hours[4]+' h → '+(3+hours[4])+' h','Un pot représente une durée. Ajoute-la à l’heure déjà atteinte.'],
  orbits:['Deux relevés','X Y   •3 •4 | X Z   •2 •3','La planète X figure sur les deux relevés. Seule Sauge figure dans les deux palettes.'],
  lights:['Deux lumières à la fois','X ⎯ •1 ⎯ Y | •1 + •2 → •5','Un fil colore ses deux extrémités. Si un autre fil Ciel arrive en Y, Y devient Lilas.'],
  vials:['Une rangée, une fois chaque teinte','•4 •1 ? •3 → •2','Si une rangée doit réunir Miel, Sauge, Ciel et Fraise, il manque Ciel. Vérifie aussi la colonne.'],
