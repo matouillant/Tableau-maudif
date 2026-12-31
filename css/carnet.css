@@ -1,0 +1,64 @@
+dialog.floatingHint::backdrop{background:#28140714}
+dialog.floatingHint{position:fixed;inset:var(--hint-y,0px) auto auto var(--hint-x,0px);margin:0;border-radius:17px}
+dialog.floatingHint:not([style*="--hint-x"]){inset:0;margin:auto}
+.floatingHint .dlghead{cursor:grab;touch-action:none;user-select:none;gap:12px}
+.floatingHint .dlghead:active{cursor:grabbing}
+.floatingHint .dlghead h2{flex:1}
+.floatingHint .dlghead:before{content:"";width:15px;height:24px;background:radial-gradient(circle,#987050 1.65px,transparent 2px) 0 0/7px 8px}
+.sectorPicker{display:flex;align-items:center;gap:5px;font-size:.95em}
+.sectorPicker b{flex:1;color:#78402a}
+.sectorPicker button{background:#f6e5c4;border:1px solid #c9ab7f;border-radius:50%;width:40px;height:40px;min-height:40px;padding:0}
+.timeTrack>div{gap:4px;margin:6px 0}
+.timeTrack>div span{flex:1;text-align:center;padding:4px 0;background:#fffaf0;border-radius:8px}
+.timeTrack span b{display:block;color:#255c52}
+.timeTrack .nextStop{outline:2px solid #ae6c23}
+.timeTrack span.badStop{background:#ffc9c1}
+.traces span.copied{background:#ddeeda;box-shadow:inset 0 0 0 1px #558468}
+#panel .mixStrip span{flex-wrap:wrap;gap:2px}
+.mixStrip b{width:100%;font-size:.9em}
+@media(min-width:1450px) and (min-height:970px){
+ #app:not(.phone):not(.full) main{width:min(94vw,1640px);grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:38px}
+ #app:not(.phone):not(.full) aside{max-width:none;width:100%}
+ #app:not(.phone) #panel.work{gap:9px;padding:16px 21px}
+ #panel .desktopRules{max-height:none;overflow:visible}
+ #panel .stains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #panel .stains button:last-child:nth-child(odd){grid-column:1/-1}
+ #panel .sectorPicker{justify-content:center;gap:12px}
+ #panel .sectorPicker b{flex:0 0 auto}
+}
+@media(max-width:500px){
+ .sectorPicker{gap:3px;font-size:.89em}
+ .sectorPicker button{width:clamp(34px,10vw,40px);height:38px;min-height:38px}
+ #panel .eclipses button{gap:3px;padding:5px;min-height:40px}
+ #panel .eclipses span{gap:2px}
+ #panel .timeTrack{padding:7px 9px}
+}
+@media(min-width:1450px) and (min-height:970px){
+ #app #panel .vault{gap:6px}
+}
+#panel .traceToggle{background:transparent;color:#275d54;border:0;text-decoration:underline;font-size:.86em;min-height:32px;padding:2px 6px}
+.overviewRules{display:none}
+#panel .traces button{min-width:0;width:100%;min-height:40px;padding:2px;gap:3px;flex-wrap:wrap;border:1px solid #d5b894;border-radius:8px;line-height:1.04}
+#panel .traces button.copied{background:#ddeeda;border-color:#558468}
+@media(min-width:1450px) and (min-height:970px){
+ .overviewRules{display:grid;gap:3px;line-height:1.26}
+ .overviewRules p{padding:4px 9px;border-left:3px solid #dac09b}
+ .overviewRules .focusRule{color:#18554c;background:#eef4e4;border-color:#277161}
+ .overviewRules~.leadCard>p{display:none}
+ #panel .leadCard .swatchRows{display:grid;grid-template-columns:1fr 1fr}
+ #panel .leadCard .swatchRows strong{grid-column:1/-1}
+}
+@media(min-width:1450px) and (min-height:970px){
+ #panel .leadCard .suspects{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+ #panel .leadCard .suspects small{text-align:right}
+ #panel .potStrip:not(.brushBox):has(>button:nth-child(7)){display:flex}
+}
+#canvas{-webkit-tap-highlight-color:transparent}
+/* Le compteur reste sur la ligne du titre, même avec deux lignes de texte. */
+#app.phone .phoneTop h2:has(.stageTitle+small){display:flex;align-items:center}
+#app.phone .phoneTop h2 .stageTitle+small{flex:none}
+@media(max-width:365px){
+ #app.phone .phoneTop h2:has(.stageTitle+small){font-size:.87rem}
+ #app.phone .phoneTop h2 .stageTitle+small{font-size:.73rem;margin-left:2px;padding:2px 3px}
+ #app.phone .phoneTop h2:has(small) .stageTitle{gap:1px}
+}

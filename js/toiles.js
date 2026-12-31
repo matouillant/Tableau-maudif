@@ -1,4 +1,4 @@
-import {range} from './cases.js?v=24'
+import {range} from './cases.js?v=25'
 export const pigments=[1,2,3,4,5,8,7]
 const sums=(v         ,n       )=>v.reduce((a,t,i)=>a+(t===n?i+1:0),0)
 // Les positions sont données de gauche à droite, à partir de 1.
@@ -26,7 +26,7 @@ export const rooms       =[
  end:'Basile et Victor étaient les seuls sous les feux Miel. La trace de maquillage sur les touches confirme que le pianiste était auprès de Victor.'},
  {names:['Les vases','La verrière','La toile volée'],focus:[[500,930,1.02],[500,225,1.32],[500,590,2.4]],marks:['Étoile','Lune','Cœur','Losange','Fleur','Goutte'],parts:['Ciel','Montagne','Rivière','Soleil'],
  actions:['Chaque invité a examiné un vase. Peins-les aux couleurs des invités. Lis les motifs des six vases de gauche à droite, sans tenir compte de la hauteur des socles.',
- 'Peins deux vitres de chaque couleur. Deux vitres voisines partagent un bord.',
+ 'Peins deux vitres de chaque couleur. Imagine la verrière pliée au milieu. Les vitres qui se superposent doivent être identiques.',
  'Chaque vase était exposé sous la lumière de la vitre qui porte son motif. Le voleur et Esther ont reçu la même lumière. Peins le paysage du cadre central pour désigner le voleur.'],
  clues:[[
  ['Un vase à deux anses.',p=>[1,3,6].includes(p[0])],
@@ -36,7 +36,7 @@ export const rooms       =[
  ['À droite de celui d’Esther.',p=>p[4]>p[5]],
  ['Un vase à deux anses.',p=>[1,3,6].includes(p[5])]
  ],[
- ['Les couleurs se reflètent de part et d’autre de l’axe vertical.',p=>p[2]===p[3]&&p[4]===p[1]&&p[0]===p[5]],
+ ['La première vitre va avec la dernière, la deuxième avec l’avant-dernière et les deux du milieu vont ensemble.',p=>p[2]===p[3]&&p[4]===p[1]&&p[0]===p[5]],
  ['Aucune des deux extrémités n’est Miel.',p=>p[2]!==4&&p[3]!==4],
  ['Les deux vitres Miel ne se touchent pas.',p=>![2,4,0,5,1,3].some((j,i,a)=>i&&p[j]===4&&p[a[i-1]]===4)],
  ['La vitre ornée du cœur n’est pas Fraise.',p=>p[2]!==1]
@@ -45,8 +45,8 @@ export const rooms       =[
  final:['Ciel — lumière du cœur','Montagne — couleur d’Esther','Rivière — lumière commune','Soleil — couleur du voleur'],
  end:'La goutte et l’étoile ont projeté la même lumière Fraise sur Oscar et Esther. Le vernis retrouvé sur le trousseau du gardien le relie au vol.'},
  {names:['Les clés','Les bagages','La réception'],focus:[[500,548,1.2],[500,1090,1],[453,761,1.77]],marks:['1','2','3','4','5','6','7'],parts:['Registre','Plume','Sonnette'],
- actions:['Associe chaque voyageur à une seule clé. Regarde aussi la forme des porte-clés.',
- 'Peins les sept valises devant le comptoir. Il y a une valise Fraise et deux de chacune des trois autres couleurs.',
+ actions:['Choisis un voyageur et peins sa clé. Chacun a sa propre clé. Utilise les numéros et la forme des porte-clés.',
+ 'Lis les numéros sur les sept valises avant de les peindre. Il y a une valise Fraise et deux de chacune des trois autres couleurs.',
  'Chacun a la valise portant le numéro de sa clé. Dans la brume, Diane a suivi la seule personne dont la valise était de la même couleur que la sienne. Qui a sonné à la réception ?'],
  clues:[[
  ['Sa clé porte un numéro pair.',p=>p[0]%2===0],

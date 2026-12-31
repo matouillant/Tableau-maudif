@@ -1,13 +1,13 @@
-import {cases,range,scene,locate} from './cases.js?v=24'
-import {pigments,rooms} from './toiles.js?v=24'
-import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js?v=24'
-import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js?v=24'
-import {startScreen,titleTools} from './title.js?v=24'
-import {litSigns,braceletInks,panelNumber,knots} from './deductions.js?v=24'
-import {prizeAt,crownReady} from './prizes.js?v=24'
-import {pack,unpack} from './saves.js?v=24'
-import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js?v=24'
-import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js?v=24'
+import {cases,range,scene,locate} from './cases.js?v=25'
+import {pigments,rooms} from './toiles.js?v=25'
+import {tracks,studioStep,chapters,readCanvas,startCanvas,playInk,grade,canPlay,freeIds,levelSize,finales,disc,portraitTries,ticketPairs,signatureCards,dialHours,tickRoute,blend,sockets} from './escape.js?v=25'
+import {guideInstrument,screenFor,atLab,instruments,strokeLab,hours,stops,traces,eclipses,fillLab,screens,beam,spectrum,letters5} from './prism.js?v=25'
+import {startScreen,titleTools} from './title.js?v=25'
+import {litSigns,braceletInks,panelNumber,knots} from './deductions.js?v=25'
+import {prizeAt,crownReady} from './prizes.js?v=25'
+import {pack,unpack} from './saves.js?v=25'
+import {stagesFor,stagesDone,collectClues,salonMissing,validateStage} from './rounds.js?v=25'
+import {canvasCount,detailColor,isLens,fresh,attempt,check,commit,restore,derived,count,paint,brushFor,badge,nearestNumber,violation,infer,available,scaleAt,clampCamera} from './engine.js?v=25'
 export function launch(catalogue,booksArt){
 // plans
 
@@ -249,17 +249,14 @@ function clockFace(v       ){
   const color=banned?'#f6b6b2':goal?'#ffde81':'#fffdf8'
   shapes+='<circle cx="'+x+'" cy="'+y+'" r="14" fill="'+color+'" stroke="'+(hit?'#106c59':'#64462f')+'" stroke-width="'+(hit?4:1.6)+'"/>'+textMark(x,y,i,16).replace('stroke="#fffdf8"','stroke="none"')
  }
- const theta=(times.at(-1)||0)*Math.PI/6
- return shapes+'<path d="M210 603L'+(210+130*Math.sin(theta))+' '+(603-130*Math.cos(theta))+'" fill="none" stroke="#483027" stroke-width="6"/><circle cx="210" cy="603" r="10" fill="#fed18c" stroke-width="4"/>'
+ const h=times.at(-1)||0
+ return shapes+drawHand(h)
 }
 function labClues(s     ){
  const id=s.id,v=atLab(s,a)
- if(id==='clock'){
-  const t=stops(v)
-  return '<div class="timeTrack"><strong>Arrêts dans l’ordre A → D</strong><div>'+join([0,1,2,3],i=>'<span>'+letters5[i]+' · '+(t[i]===undefined?'—':t[i]+' h')+'</span>')+'</div><small>Départ à 0 h · Arrêts à 4 h et 7 h · Évite 5 h</small></div>'
- }
- if(id==='orbits')return '<strong>Éclipses · Épingle jusqu’à deux relevés</strong><div class="eclipses">'+join(eclipses,([ids,tones],i)=>btn('eclipse:'+i,'<b>'+[...ids].join(' · ')+'</b>'+join([...tones],n=>'<span>'+bubble(+n)+hue(+n)+'</span>'),line===i||duo===i?'lit':''))+'</div>'
- if(id==='vials')return '<strong>Carnet · Les cinq traces de peinture</strong><div class="traces"><b></b><b>A</b><b>B</b><b>C</b><b>D</b>'+join(['Haut','Milieu','Bas'],(h,r)=>'<b>'+h+'</b>'+join([...traces.slice(r*4,r*4+4)],n=>'<span>'+(+n?bubble(+n)+hue(+n):'·')+'</span>'))+'</div>'
+ if(id==='clock')return clockSteps(v)
+ if(id==='orbits')return eclipseCards()
+ if(id==='vials')return glassNotes(s,v)
  return wireBoard(s)
 }
 function panelLab(s     ,textMode=false){
@@ -519,7 +516,7 @@ function liveClues(s     ){
   return '<span>'+bubble(v)+name+' · '+(v?'place '+(l.seats.indexOf(v)+1):'—')+'</span>'
  })+'</div>'
  if(s.id==='patch'&&!sim)return btn('strokeMode',toolMode==='line'?'Trait actif · revenir au déplacement':'Peindre en glissant',toolMode==='line'?'primary':'secondary')
- if(s.id==='vials')return btn('tracing',tracingGlass?'Retirer le calque':'Superposer les cinq traces',tracingGlass?'primary':'secondary')
+ if(s.id==='vials')return btn('tracing',tracingGlass?'Masquer les points':'Afficher les cinq points','traceToggle')
  return ''
 }
 function evidenceAction(op       ,v       ){
@@ -615,7 +612,7 @@ function earlyDrawing(s      ){
   for(const [i,k] of s .zones.entries()){
    const z=zone(k),focus=s .zones.indexOf(pickZone||lastTouch)
    if(focus>=0&&(focus%4===i%4||Math.floor(i/4)===Math.floor(focus/4)))out+='<rect x="'+(z.x-39)+'" y="'+(z.y-21)+'" width="78" height="42" rx="8" fill="none" stroke="#217163" stroke-width="3"/>'
-   if(tracingGlass&&+traces[i])out+=dotInk(z.x+22,z.y,+traces[i],14)
+   if(tracingGlass&&+traces[i])out+='<circle class="knownInk" cx="'+(z.x+22)+'" cy="'+z.y+'" r="17" stroke="#fff9ee" stroke-width="4" fill="none"/>'+dotInk(z.x+22,z.y,+traces[i],14)
   }
  }else if(s?.kind==='lock'&&available(s,a)){
   out+=lensDialArt()
@@ -630,7 +627,7 @@ function workshop(t    ,g    ){
  switch(t.mode){
  case 'stars':return mirrorRail(c)
  case 'tickets':return '<div class="sources">'+join(range(4),i=>'<span>'+bubble(v[i])+' → '+bubble(v[i+1])+'</span>')+'</div>'
- case 'wheel':return '<details class="proofBook"><summary>Épingler le départ d’un saut</summary><div class="chips">'+join(t.keys,(key,i)=>btn('anchorVase:'+i,bubble(v[i])+key,scratchKey===String(i)?'on':''))+'</div></details>'
+ case 'wheel':return '<details class="proofBook"><summary>Choisir un vase pour voir où mène sa flèche</summary><div class="chips">'+join(t.keys,(key,i)=>btn('anchorVase:'+i,bubble(v[i])+key,scratchKey===String(i)?'on':''))+'</div></details>'
  case 'turn':return btn('rotateFrame','Tourner le calque ↻ · '+wheelTurn*90+'°','secondary')+'<div class="sources">'+join(t.keys,(key,i)=>'<span>'+key+' · '+chip(c[3][(i+4-wheelTurn)%4])+'</span>')+'</div>'
  case 'portrait':return '<div class="chips">'+join(range(4),i=>btn('compare:'+i,'Calque '+(i+1),memoMarks.has(String(i))?'on':''))+'</div><small>Compare deux essais sur le portrait. Les motifs superposés sont des repères.</small><details class="proofBook"><summary>Barrer des couleurs par zone</summary>'+join(t.keys,(key,k)=>'<b>'+key+'</b><div class="chips">'+join(disc,n=>pen('x'+k+n,chip(n)))+'</div>')+'</details>'
  case 'signature':{
@@ -652,7 +649,7 @@ function lateDrawing(){
   mx.forEach((x,k)=>{
    const n=c[1][k],sx=136+182*k
    if(n)out+='<path d="M'+(sx-23)+' 993 L'+(x-67)+' '+(my[k]-48)+' q67 -68 134 0 L'+(sx+23)+' 993Z" fill="'+dryInk(n)+'" stroke="none" opacity=".14"/>'
-   if(c[0][k]&&(active(0)||active(5)))out+=dotInk(679-58*k,626,c[0][k],21,letters5[k])
+   if(c[0][k]&&(active(0)||active(5)))out+=dotInk(679-58*k,626,c[0][k],21,active(0)?letters5[k]:'')
    if(active(5))out+=dotInk(447+58*k,668,c[0][(4-k+shadowSlide)%5],16,String(k+1))
    if(active(3)&&k<4){
     const l=200*(k+1)
@@ -740,7 +737,7 @@ function methodTip(j       ,i       ){
 
 // Outils de travail. Un essai ne remplace jamais le profil avant « Garder ».
 let draftPaint    =null, sampling=false, pickZone='',skyGuide=false,toolNote='',toolMode='',memoMarks=new Set        ()
-let duo=-1, tracingGlass=false, wheelTurn=0, shadowSlide=0, proofPair         =[],lastTouch='',scratchKey=''
+let duo=-1, tracingGlass=true, wheelTurn=0, shadowSlide=0, proofPair         =[],lastTouch='',scratchKey=''
 const liveStage=()=>fileIndex<0?current():chapters[fileIndex][painting().step]
 const dryInk=(n       )=>pal(n)?.hex||'#fffdf8'
 const fmtPaint=(n       )=>n?desc(n):'Vierge'
@@ -748,7 +745,7 @@ function resetDesk(){
  if(draftPaint&&fileIndex<0)a=states[l.id]
  draftPaint=null;sampling=false;skyGuide=false;pickZone=toolNote=toolMode=lastTouch=scratchKey=''
  evidenceTab=dialStart=paintPointer=0
- memoMarks.clear();duo=-1;tracingGlass=false;wheelTurn=shadowSlide=0;proofPair=[]
+ memoMarks.clear();sector=0;lastHour=0;duo=-1;tracingGlass=true;wheelTurn=shadowSlide=0;proofPair=[]
 }
 function refreshDesk(){
  if(fileIndex<0)render();else renderFile()
@@ -818,6 +815,7 @@ function deskPost(){
   const candidates=range(3).filter(i=>(rows[1]<0||rows[1]===i+2)&&(rows[3]<0||rows[3]===i))
   grid?.insertAdjacentHTML('beforeend',join(candidates,i=>'<path pointer-events="none" fill="none" stroke="'+['#a72344','#116b6a','#7f4394'][i]+'" stroke-width="4" opacity=".8" d="M25 '+(30+64*i)+'h'+(302+i*7)+'v128h-44"/>'))
  }
+ scopeDrawing()
  prepareLesson(p)
  layoutPhone(p)
 }
@@ -954,6 +952,7 @@ function pictureSource(before        ){
   svg.querySelector('.comet')?.remove()
   svg.querySelectorAll('[data-mark]').forEach(x=>x.remove())
  }
+ if(!before)svg.querySelectorAll('text').forEach(x=>x.style.removeProperty('visibility'))
  if(!before)svg.querySelectorAll('[data-mark=""]').forEach(x=>x.remove())
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))
 }
@@ -1066,7 +1065,7 @@ const earlyViews                         = {
  lamp:[0,325,338,452],patch:[252,635,447,445],books:[430,312,570,280],
  portraits:[330,12,670,350],chest:[669,558,331,362],
  clock:[22,412,380,386],orbits:[114,38,772,360],lights:[428,257,572,324],
- vials:[0,752,474,323],scope:[331,555,509,418]
+ vials:[0,798,456,224],scope:[331,555,509,418]
 }
 const lateViews=[
  [[116,104,768,560],[35,840,930,328],[135,403,702,535],[0,1010,1000,290],[0,0,1000,575],[337,338,449,396]],
@@ -1075,7 +1074,7 @@ const lateViews=[
 ]
 function phoneTarget(){
  if(fileIndex>=0)return lateViews[fileIndex][painting().step]
- if(a.active==='trace')return l.lock?[0,86,163,164]:[82,105,164,164]
+ if(a.active==='trace')return l.lock?[12,99,138,138]:[82,105,164,164]
  return earlyViews[a.active]
 }
 let phoneKey='',reading=false
@@ -1293,7 +1292,7 @@ function layoutPhone(panel            ){
    const label=panel.querySelector(':scope > .paintRules + b')
    if(label)extras.prepend(label)
   }
-  extras.append(...panel.querySelectorAll(':scope > :is(.switch,.shelfGrid,.recap,.rays,.controls,.altPaint,.secondary,.desk)'))
+  extras.append(...panel.querySelectorAll(':scope > :is(.switch,.shelfGrid,.recap,.rays,.controls,.altPaint,.secondary,.traceToggle,.desk)'))
   panel.append(extras)
  }
  if(!room&&!draftPaint){
@@ -1351,11 +1350,11 @@ function fitPhone(){
 // Les exemples sont de petites situations indépendantes. Ils ne lisent jamais la cible.
 const lessons={
  clock:['Lis de gauche à droite','3 h •4 +'+hours[4]+' h → '+(3+hours[4])+' h','Un pot représente une durée. Ajoute-la à l’heure déjà atteinte.'],
- orbits:['Deux relevés','X Y   •3 •4 | X Z   •2 •3','La planète X figure sur les deux relevés. Seule Sauge figure dans les deux palettes.'],
+ orbits:['Comparer deux lignes','X Y   •3 •4 | X Z   •2 •3','La planète X figure sur les deux lignes. Seule Sauge figure dans les deux palettes.'],
  lights:['Deux lumières à la fois','X ⎯ •1 ⎯ Y | •1 + •2 → •5','Un fil colore ses deux extrémités. Si un autre fil Ciel arrive en Y, Y devient Lilas.'],
  vials:['Une rangée, une fois chaque teinte','•4 •1 ? •3 → •2','Si une rangée doit réunir Miel, Sauge, Ciel et Fraise, il manque Ciel. Vérifie aussi la colonne.'],
- trace:['Chaque ligne et colonne compte','•4 × × | × × •2 | × •1 ×','Sur cet exemple à trois lignes, les croix marquent les cases écartées. Deux astres ne s’alignent jamais.'],
- verdict:['Lentilles en boucle','3 → 4 → 1 → 2 | •2 ↔ •6','Si le départ était en C, le premier objet irait en 3. Pour chaque objet, traverse le cercle des couleurs.'],
+ trace:['Reconnaître un secteur','① ① ② | ① ② ② | ③ ③ ③','Les trois cases ① forment un L. Elles sont dans le même secteur, même sur deux lignes différentes. Les grandes lettres en haut indiquent les colonnes.'],
+ verdict:['Lentilles en boucle','3 → 4 → 1 → 2 | •2 ↔ •6','Si le départ était en C, la fiole irait en 3. Pour chaque objet, traverse le cercle des couleurs.'],
  owner:['Placer une personne','Léa •1   ·   Noé •2 | X •1   Y •2','Si Noé doit être juste après Léa, leurs deux couleurs se touchent. Sélectionne une personne puis peins son emplacement.'],
  mix:['Superposer deux filtres','•4 + •2 → •3 | •3 − •2 → •4','Sur une même lampe, pose deux filtres différents. Repasse un filtre pour le retirer.'],
  tickets:['Raccorder deux morceaux','•2 → •4    •4 → •1 | •2 → •4 → •1','Les deux bouts Miel se superposent sur un seul siège. Deux billets occupent donc trois sièges.'],
@@ -1415,12 +1414,12 @@ function wireDiagram(s     ){
 }
 function wireBoard(s     ){
  const v=atLab(s,a),pig=selectedInk()
- return '<b>Modèle des cinq lanternes</b>'+labRow([6,4,3,5,1])+
+ return '<b>Modèle à obtenir</b>'+labRow([6,4,3,5,1])+
  '<div class="threadTray">'+join([1,4,2],n=>'<div class="'+(n===pig?'hot':'')+'"><b>'+bubble(n)+hue(n)+'</b><div>'+join(screens,([c,pair],j)=>c!==n?'':btn('thread:'+j,pair,v[j]==='1'?'woven':'',false,(v[j]==='1'?'Retirer':'Peindre')+' le fil '+hue(c)+' '+pair))+'</div></div>')+'</div>'+
- '<small>Retouche un fil pour l’effacer. Deux couches identiques gardent leur teinte. Les trois ensemble donnent Nuit.</small>'+mixStrip()
+ '<small>Même couleur deux fois → elle reste pure. Trois couleurs → Nuit.</small>'+mixStrip()
 }
 function mixStrip(){
- return '<div class="mixStrip">'+join([[1,4],[4,2],[2,1]],([x,y])=>'<span>'+bubble(x)+'+'+bubble(y)+'='+bubble(blend(x,y))+'</span>')+'</div>'
+ return '<div class="mixStrip">'+join([[1,4],[4,2],[2,1]],([x,y])=>'<span>'+bubble(x)+'+'+bubble(y)+'='+bubble(blend(x,y))+'<b>'+hue(blend(x,y))+'</b></span>')+'</div>'
 }
 function lensRing(){
  const point=scene(l.mural).xy(a.prints[4])
@@ -1452,7 +1451,7 @@ function curtainArt(p         ){
  })
 }
 function mirrorRail(c           ){
- return '<div class="swatchRows"><div>Rampe '+join(c[1],(n,i)=>bubble(n,letters5[i]))+'</div></div>'+
+ return '<div class="swatchRows"><div>Rampe '+join(c[1],(n,i)=>bubble(n))+'</div></div>'+
  '<div class="mirrorRail">'+btn('slideBack','←','',false,'Reculer le miroir')+join(range(5),i=>'<span>'+bubble(c[0][(4-i+shadowSlide)%5])+String(i+1)+'</span>')+btn('slide','→','',false,'Décaler le miroir')+'</div><small>Miroir · '+shadowSlide+' cran'+(shadowSlide>1?'s':'')+' vers la droite</small>'
 }
 function colorCompass(){
@@ -1516,9 +1515,13 @@ function crossPanel(t,g){
  }
  if(mode==='decode'){
   clue=t.rules[k+3]
-  body='<div class="verdictRules">'+join(c[6],(n,i)=>'<span>'+bubble(n)+['★ G','Plaque','★ D'][i]+' · '+[t.rules[2],'Appel de même couleur.','Valise de même famille.'][i]+'</span>')+'<small>Froides · Ciel, Sauge, Lilas. Chaudes · Fraise, Miel, Pêche.</small></div>'+workshop(t,g)
+  body='<div class="verdictRules">'+join(c[6],(n,i)=>'<span>'+bubble(n)+['★ gauche','Plaque','★ droite'][i]+' · '+[t.rules[2],'Appel de même couleur.','Valise de même famille.'][i]+'</span>')+'<small>Froides · Ciel, Sauge, Lilas. Chaudes · Fraise, Miel, Pêche.</small></div>'+workshop(t,g)
  }
- return tabs+'<div class="leadCard"><p>'+clue+'</p>'+body+'</div>'
+ const allRules='<div class="overviewRules">'+join(labels,(label,i)=>{
+  const rule=t.rules[mode==='decode'?i+3:i]
+  return '<p class="'+(k===i?'focusRule':'')+'">'+(mode==='seal'?'<b>'+label+' · </b>':'')+rule+'</p>'
+ })+'</div>'
+ return allRules+tabs+'<div class="leadCard"><p>'+clue+'</p>'+body+'</div>'
 }
 function trackDrawing(c           ){
  // Les traces suivent la ronde. Le dessin du chat reste accessible au pinceau.
@@ -1526,6 +1529,116 @@ function trackDrawing(c           ){
   const x=704+i*48,y=i%2?562:542
   return paintCommand('touch:i'+i,'<g transform="translate('+x+' '+y+')"><circle r="23" fill="#ffefce" stroke="#734132" stroke-width="2"/><g transform="translate(-17 -17) scale(.74)">'+printIcon(n).replace(/^<svg[^>]*>|<\/svg>$/g,'')+'</g>'+textMark(0,7,'ABCDEF'[i],15)+'</g>')
  })
+}
+
+// carnet
+// Repères de lecture temporaires. Aucun de ces états ne fait partie du profil.
+let lastHour=0,sector=0
+function drawHand(hour       ){
+ const animate=lastHour!==hour&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const turn=animate?'<animateTransform attributeName="transform" type="rotate" from="'+lastHour*30+'" to="'+hour*30+'" dur=".48s" fill="freeze"/>':''
+ lastHour=hour
+ return '<g transform="translate(210 603)" pointer-events="none"><g transform="rotate('+hour*30+')">'+turn+
+ '<path d="M-5 24 L-4 -113 L-14 -110 L0 -146 L14 -110 L4 -113 L5 24 Z" fill="#453026" stroke="#fff4d8" stroke-width="2.5"/><path d="M0 -28V-112" stroke="#e8a741" stroke-width="2"/></g><circle r="11" fill="#fed18c" stroke="#453026" stroke-width="4"/></g>'
+}
+function clockSteps(v       ){
+ const t=stops(v),pos=t.at(-1)||0
+ const pending=v.slice(t.length).replaceAll('0','').length
+ const math=t.length?(t.at(-2)||0)+' + '+hours[+v[t.length-1]]+' = '+pos+' h':'Minuit'
+ const state=t.length===4?'Tour terminé':(pending?'En attente de ':'À peindre · ')+letters5[t.length]
+ return '<div class="timeTrack" role="status"><strong>Aiguille · '+math+' &nbsp; ↻ &nbsp; '+state+'</strong><div>'+join(range(4),i=>{
+  const n=+v[i],at=t[i]
+  return '<span class="'+(i===t.length?'nextStop':at===5?'badStop':'')+'">'+letters5[i]+(n?' +'+hours[n]+' h':'')+'<b>'+(at===undefined?(n?'En attente':'—'):at+' h')+'</b></span>'
+ })+'</div><small>'+[4,7].map(h=>(t.includes(h)?'✓ ':'○ ')+h+' h').join('　')+'　× 5 h interdit</small></div>'
+}
+function eclipseCards(){
+ return '<div class="eclipses">'+join(eclipses,([ids,tones],i)=>{
+  const on=line===i||duo===i
+  return btn('eclipse:'+i,'<b>'+[...ids].join(' · ')+'</b>'+join([...tones],n=>'<span>'+bubble(+n)+hue(+n)+'</span>'),on?'lit':'')
+   .replace('<button','<button aria-pressed="'+on+'"')
+ })+'</div><small>Touche une ligne pour voir ses couleurs sous les planètes. Touche une autre ligne pour les comparer.</small>'
+}
+function glassNotes(s     ,v       ){
+ const count=[...traces].filter((n,i)=>+n&&v[i]===n).length
+ return '<strong role="status">Points recopiés · '+count+' / 5</strong><div class="traces"><b></b><b>A</b><b>B</b><b>C</b><b>D</b>'+join(['Haut','Milieu','Bas'],(h,r)=>'<b>'+h+'</b>'+join([...traces.slice(r*4,r*4+4)],(n,k)=>{
+  const pen=+v[4*r+k],ref=+n
+  const sample=ref||pen,ok=ref&&ref===pen
+  const label=h+' de '+letters5[k]+(ref?' · point '+hue(ref):'')+' · '+(pen?hue(pen):'vierge')
+  return btn('dab:'+s.zones[4*r+k],sample?bubble(sample)+(ref?hue(ref):''):'·',ok?'copied':'',false,label)
+ }))+'</div>'
+}
+function sectorPicker(){
+ return '<div class="sectorPicker"><b>Voir le secteur</b>'+join(range(5),i=>btn('sector:'+(i+1),String(i+1),sector===i+1?'on':'',false,'Secteur '+(i+1)).replace('<button','<button aria-pressed="'+(sector===i+1)+'"'))+'</div>'
+}
+function sectorBadge(n       ){
+ const active=sector===n
+ return '<g pointer-events="none" stroke="none">'+(active?'<rect x="3" y="3" width="58" height="58" fill="#e9ac28" fill-opacity=".26" stroke="#c57a18" stroke-width="2" rx="6"/>':'')+
+ '<circle cx="14" cy="14" r="11" fill="'+(active?'#885119':'#f3dfb7')+'"/><text x="14" y="20" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="17" fill="'+(active?'white':'#51392e')+'">'+n+'</text></g>'
+}
+// Attribution des cartouches du dessin source. Les calques de l’énigme active restent intacts.
+function legendOwner(node               ){
+ if(fileIndex<0)return node.closest('[data-object]')?.getAttribute('data-object')
+ const track=node.dataset.track||node.closest('[data-part]')?.getAttribute('data-part')?.[0]
+ return track?String(tracks.indexOf(track)):null
+}
+function scopeDrawing(){
+ const svg=art(),step=fileIndex<0?a.active:String(painting().step)
+ const overview=full||['room','decor','9','-1'].includes(step)
+ for(const node of svg.querySelectorAll                ('text')){
+  if(node.closest('#overlay,defs,#ambience'))continue
+  const owner=legendOwner(node)
+  if(owner)node.style.visibility=overview||owner===step?'':'hidden'
+ }
+ if((fileIndex>=0||l.lock)&&!svg.querySelector('.pencilGrain')){
+  // Traits de mine indépendants de la logique et des zones tactiles.
+  const strokes=join(range(64),i=>{
+   const x=i*73%137,y=i*i*41%113,w=5+i*7%26
+   return '<path d="M'+x+' '+y+'q'+(-w/2)+' '+(w*.39+i%3)+' '+(-w)+' '+(w*.88)+'" stroke="'+(i%3?'#fff5ce':'#6d3925')+'" stroke-width="'+(.6+i%4*.39)+'"/>'
+  })
+  svg.querySelector('#ambience')?.insertAdjacentHTML('beforebegin','<g pointer-events="none" class="pencilGrain" opacity=".105" stroke="none"><defs><pattern id="crayon25" width="137" height="113" patternUnits="userSpaceOnUse" stroke-linecap="round" fill="none">'+strokes+'</pattern></defs><rect width="1000" height="1300" fill="url(#crayon25)"/></g>')
+ }
+}
+// Le titre est une poignée. La position reste dans la fenêtre même après un changement de page.
+function moveHints(box                  ){
+ let pos              =null,drag              =null
+ const place=(x       ,y       )=>{
+  const r=box.getBoundingClientRect(),scale=r.width/box.offsetWidth||1
+  x=Math.max(0,Math.min(x,innerWidth-r.width))
+  y=Math.max(0,Math.min(y,innerHeight-r.height))
+  pos=[x,y]
+  box.style.setProperty('--hint-x',x/scale+'px')
+  box.style.setProperty('--hint-y',y/scale+'px')
+ }
+ const update=()=>{
+  const header=box.querySelector             ('.dlghead')
+  const title=header?.querySelector('h2')?.textContent
+  const on=!!(box.open&&header&&['Indice','Le raisonnement','La réponse','Une couleur','Comment jouer ?'].includes(title||''))
+  box.classList.toggle('floatingHint',on)
+  if(!on){pos=drag=null;box.style.removeProperty('--hint-x');box.style.removeProperty('--hint-y');return}
+  header .tabIndex=0
+  header .title='Déplacer par glissement ou avec les flèches du clavier'
+  if(pos)place(pos[0],pos[1])
+ }
+ new MutationObserver(update).observe(box,{childList:true,attributes:true,attributeFilter:['open']})
+ box.addEventListener('pointerdown',e=>{
+  const el=e.target           
+  if(!e.isPrimary||e.button!==0||!el.closest('.floatingHint .dlghead')||el.closest('button'))return
+  const r=box.getBoundingClientRect()
+  drag=[e.pointerId,e.clientX-r.left,e.clientY-r.top]
+  box.setPointerCapture(e.pointerId)
+  e.preventDefault()
+ })
+ box.addEventListener('pointermove',e=>{
+  if(drag&&drag[0]===e.pointerId)place(e.clientX-drag[1],e.clientY-drag[2])
+ })
+ box.addEventListener('lostpointercapture',()=>{drag=null})
+ box.addEventListener('keydown',e=>{
+  if(!(e.target           ).matches('.floatingHint .dlghead')||!/^Arrow/.test(e.key))return
+  e.preventDefault()
+  const r=box.getBoundingClientRect()
+  place(r.left+36*(Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft')),r.top+36*(Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp')))
+ })
+ window.addEventListener('resize',()=>{if(pos)place(pos[0],pos[1])})
 }
 
 // app
@@ -1536,6 +1649,7 @@ function trackDrawing(c           ){
                                                                   
                                 
 const app=document.querySelector             ('#app') ,dlg=document.querySelector('dialog') 
+moveHints(dlg)
 const ico={
  save:'M3 3H17L21 7V21H3ZM7 3V10H16V3M7 21V14H17V21',
  bulb:'M9 18H15M10 21H14M8 15C8 12 5 12 5 8A7 7 0 0 1 19 8C19 12 16 12 16 15Z',
@@ -1769,12 +1883,12 @@ function muralSVG(v      ,g     ,playing=false){
   const edges=border.filter((_,i)=>[r===0||room(k-n)!==p,b===n-1||room(k+1)!==p,r===n-1||room(k+n)!==p,b===0||room(k-1)!==p][i])
   return '<g data-print="'+k+'" transform="translate('+(24+b*64)+' '+(24+r*64)+')"><rect width="64" height="64" fill-opacity="'+(playing&&draftPaint&&j>=0&&states[l.id].prints[j]!==k?.5:1)+'" fill="'+fill+'" stroke="#b09b85"/>'+
   (items[k]?'<path d="M22 22L46 46M46 22L22 46" stroke-width="5"/>':j>=0?'<path d="M33 8Q36 28 56 33Q36 38 33 57Q30 38 10 33Q30 28 33 8Z" fill="#fff9ef"/>'+label(33,40,c.cast[j][0],19):taken?'<path d="M13 53L54 12M29 56L55 30" stroke="#d7ccc1"/>':'')+
-  label(12,17,p+1,14)+(edges.length?'<path d="M'+edges.join('M')+'" fill="none" stroke-width="4"/>':'')+'</g>'
+  (playing&&v.lock?sectorBadge(p+1):label(12,17,p+1,14))+(edges.length?'<path d="M'+edges.join('M')+'" fill="none" stroke-width="4"/>':'')+'</g>'
  })+'</g>'
 }
 function muralTools(list=false){
  const c=l.mural,m=scene(c)
- return '<div class="stains">'+join(c.cast,(name,i)=>{
+ return (l.lock?sectorPicker():'')+'<div class="stains">'+join(c.cast,(name,i)=>{
   const k=a.prints[i],n=c.inks[i]
   return btn('tint:'+i,bubble(n,name[0])+'<span><b>'+name+' · '+hue(n)+'</b>'+c.hints[i]+'</span><b>'+(k<0?'–':m.xy(k))+'</b>',a.brush===i+1?'lit':'')
  })+'</div>'+(list?'<div class="gridClues">'+join(m.cells,k=>m.items[k]?'':btn('spot:'+k,m.xy(k)+' · '+(l.lock?'Secteur ':'Panneau ')+(m.room(k)+1)+' · '+(c.cast[a.prints.indexOf(k)]||'Vierge'),'choice'))+'</div>':'')+
@@ -1799,7 +1913,11 @@ function draw(){
  const instrument=!full&&s?.kind==='instrument'?s:null
  svg.querySelector('.windowGrid') .innerHTML=muralSVG(l,a,!full&&s?.kind==='trace')
  const live=instrument?beam(s.id,atLab(s,a)):[]
- if(l.lock)svg.querySelector            ('.hands') .style.display=instrument?.id==='clock'?'none':''
+ if(l.lock){
+  const hands=svg.querySelector            ('.hands') 
+  hands.style.display=instrument?.id==='clock'?'none':''
+  hands.setAttribute('d',has('clock')?'M210 603V475':'M174 528L210 603L324 566')
+ }
  if(instrument?.id==='clock')overlay+=clockFace(atLab(instrument,a))
  if(!full&&s?.kind==='lock'&&available(s,a)){
   overlay+='<rect x="370" y="841" width="370" height="106" rx="45" fill="#f3d9a8" stroke-width="5"/>'
@@ -1814,7 +1932,7 @@ function draw(){
   const fill=ink?(ink>32?pal(ink-32).hex:'url(#c'+ink+')'):v?(a.flat[k]||instrument?.zones.includes(k)?pal(v).hex:'url(#c'+v+')'):numbered&&a.number===z.number?'url(#target)':'#fffdf8'
   if(node.getAttribute('fill')!==fill)node.setAttribute('fill',fill)
   node.style.fillOpacity=trial[k]||draftPaint&&a.colors[k]!==states[l.id].colors[k]?'.55':'1'
-  node.classList.toggle('selected',!full&&(sel===k||instrument?.id==='lights'&&sel.endsWith(letters5[instrument.zones.indexOf(k)]||'!')||instrument?.id==='orbits'&&line>=0&&eclipses[line][0].includes(letters5[instrument.zones.indexOf(k)]||'!')||s?.kind==='seats'&&person===+k.slice(1)&&k.startsWith('D')||s?.kind==='letters'&&a.letters.includes(k)))
+  node.classList.toggle('selected',!full&&(sel===k||instrument?.id==='lights'&&sel.endsWith(letters5[instrument.zones.indexOf(k)]||'!')||instrument?.id==='orbits'&&[line,duo].some(j=>j>=0&&eclipses[j][0].includes(letters5[instrument.zones.indexOf(k)]||'!'))||s?.kind==='seats'&&person===+k.slice(1)&&k.startsWith('D')||s?.kind==='letters'&&a.letters.includes(k)))
   node.classList.toggle('wrong',!!analysis?.bad.includes(k))
  }
  for(const g of svg.querySelectorAll             ('[data-object]')){
@@ -1864,6 +1982,7 @@ function draw(){
 function mini(group       ,box          ){
  const clone=art().cloneNode(true)                 
  clone.querySelector('#overlay')?.remove()
+ for(const node of clone.querySelectorAll                ('[data-object] text'))node.style.visibility=legendOwner(node)===group?'':'hidden'
  const frame=box||l.steps.find(s=>s.object===group)?.view||[0,0,1000,1300]
  clone.setAttribute('viewBox',frame.join(' '))
  clone.classList.add('miniature')
@@ -1997,10 +2116,6 @@ function reveal(id       ){
 function hintButton(){
  return btn('help',icon('bulb')+'Indice','hintButton')
 }
-function firstMove(s     ){
- const tips={clock:'Teste d’abord un seul saut jusqu’à 4 h.',orbits:'Cherche la planète qui apparaît sur les trois relevés.',lights:'Commence par les deux lanternes sans mélange.',vials:'Recopie les cinq traces avant de chercher les teintes manquantes.'}
- return tips[s.id]||''
-}
 function panel(){
  const s=current(),d=isDecor(),end=done(a.active)
  const total=canvasSize(l)
@@ -2071,7 +2186,6 @@ function hint(){
   h[2]=s.id==='lights'?'Peins uniquement Fraise AD, Fraise DE, Miel AB, Miel BC et Ciel CD.':s.id==='vials'?['Haut','Milieu','Bas'].map((h,i)=>h+' de A à D · '+answer.slice(4*i,4*i+4).join(' – ')).join('<br>'):answer.map((c,i)=>letters5[i]+' · '+c).join('<br>')
  }else if(s.kind==='lock')h[2]='Lentilles · '+d.digits.map(hue).join(' – ')
  else h[2]=({symbol:l.motif,letters:d.ids.map(k=>k.slice(1)).join(' · '),code:d.digits.join(''),seats:l.names.map((n,i)=>n+' · '+d.places[i]).join(', '),verdict:l.names[d.who-1]+' · '+l.proofs[d.proof-1]})[s.kind]
- if(helpPage===0&&s.kind==='instrument'&&firstMove(s))h[0]=firstMove(s)
  return '<p>'+h[helpPage]+'</p>'+(helpPage===2?'':btn('more',helpPage===0?'Expliquer':'Confirmer et voir la réponse','secondary'))
 }
 function dialogBody(){
@@ -2241,6 +2355,7 @@ function gameCommand(cmd       ){
    announce('Lentille '+(n+1)+' · '+(pigment?hue(pigment):'Vierge'))
   }break
   case 'dab':if(s?.kind==='instrument')hit(v);break
+  case 'sector':sector=sector===n?0:n;break
   case 'eclipse':if(line===n){line=duo;duo=-1}else if(duo===n)duo=-1;else{duo=line;line=n}break
   case 'labReset':if(s?.kind==='instrument')dab(s,-1);break
   case 'validate':{

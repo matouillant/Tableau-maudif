@@ -1,5 +1,5 @@
 /* Le fond est différent en portrait. L'interface reste lisible et interactive. */
-.splash,.levelHall{position:relative;isolation:isolate;width:100%;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:#512536 url("../assets/atelier.webp") center center/100% 100% no-repeat;overflow:hidden;color:#512535;--inkline:#411c2b;--edge:clamp(12px,2.1vmin,30px)}
+.splash,.levelHall{position:relative;isolation:isolate;width:100%;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:#512536 url("../assets/atelier.webp?v=25") center center/100% 100% no-repeat;overflow:hidden;color:#512535;--inkline:#411c2b;--edge:clamp(12px,2.1vmin,30px)}
 .splash:before,.levelHall:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 49%,transparent 50%,#32112726)}
 .gameTools{position:absolute;inset:var(--edge) var(--edge) auto;display:flex;align-items:center;gap:clamp(9px,1vw,18px);z-index:3;--tool:clamp(46px,6.6vmin,65px)}
 .playerSlot,.ivoryCoin,.menuKey,.goHome{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;cursor:pointer;background:linear-gradient(#fff9e4,#ffdf9e);border:3px solid var(--inkline);color:#542637;border-radius:100px;box-shadow:inset 0 3px #fffbee,inset 0 -4px #e79c61,0 3px 0 #411927,0 6px 6px #30122955;font-weight:700;line-height:1;transition:transform .16s,filter .16s}
@@ -40,8 +40,8 @@
 }
 .menuKey:active:not(:disabled),.gameTools button:active:not(:disabled),.goHome:active:not(:disabled){transform:translateY(3px);filter:saturate(1.25)}
 @media(max-aspect-ratio:8/5) and (orientation:landscape){
- .gameTitle{top:15%;width:51%;left:26.5%}
- .gameMenu{width:30%;top:51%;left:23%}
+ .gameTitle{top:10.8%;width:min(49vw,74dvh);left:25%}
+ .gameMenu{width:30%;top:52%;left:24%}
  .menuKey{font-size:2vw;max-height:6vw}
  .mainKey{font-size:3.3vw;max-height:7.8vw}
 }
@@ -50,7 +50,7 @@
  .gameMenu{top:48%}
 }
 @media(orientation:portrait){
- .splash,.levelHall{background-image:url("../assets/portrait.webp")}
+ .splash,.levelHall{background-image:url("../assets/portrait.webp?v=25")}
  .gameTitle{top:8%;width:min(88vw,40dvh);left:50%}
  .gameMenu{top:75%;left:50%;width:min(95vw,55dvh);display:grid;grid-template-columns:1.13fr 1fr;gap:1.3dvh 1.5vw}
  .menuKey{font-size:min(3.83vw,2.25dvh);padding-inline:.25em;gap:.3em;letter-spacing:-.04em;height:6.8dvh;min-height:41px;border-width:3px;box-shadow:inset 0 3px #fffbee,inset 0 -4px #df9758,0 3px 0 #411927,0 7px 8px #2c15255e}

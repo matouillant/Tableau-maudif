@@ -83,7 +83,7 @@ export function guideInstrument(id       ,v       ){
   if(repeats(v))return 'Deux planètes partagent une couleur.'
   for(const [ids,tones] of eclipses)for(const letter of ids){
    const code=v[letters5.indexOf(letter)]
-   if(code!=='0'&&!tones.includes(code))return 'La teinte de '+letter+' ne figure pas sur le relevé '+ids+'.'
+   if(code!=='0'&&!tones.includes(code))return 'La teinte de '+letter+' ne figure pas dans la ligne '+ids+'.'
   }
  }
  if(id==='vials'){
@@ -93,7 +93,7 @@ export function guideInstrument(id       ,v       ){
  }
  if(id==='lights'){
   const colors=beam(id,v)
-  for(const i of [1,4])if(colors[i]&&colors[i]!==[6,4,3,5,1][i])return 'La lanterne '+letters5[i]+' doit rester pure. Retire le filtre en trop.'
+  for(const i of [1,4])if(colors[i]&&colors[i]!==[6,4,3,5,1][i])return 'La lanterne '+letters5[i]+' doit rester pure. Retire le fil en trop.'
  }
  return ''
 }
