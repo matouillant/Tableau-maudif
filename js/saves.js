@@ -1,8 +1,8 @@
-import {readCanvas} from './escape.js?v=26'
-import {decorCounts,readPainting} from './toiles.js?v=26'
-import {instruments,fillLab} from './prism.js?v=26'
-import {cases,restoreFiles} from './cases.js?v=26'
-import {fresh,restore,derived} from './engine.js?v=26'
+import {readCanvas} from './escape.js?v=27'
+import {decorCounts,readPainting} from './toiles.js?v=27'
+import {instruments,fillLab} from './prism.js?v=27'
+import {cases,restoreFiles} from './cases.js?v=27'
+import {fresh,restore,derived} from './engine.js?v=27'
                                            
 // Les identifiants des zones et leur ordre sont stables à version égale.
 export function encodeGame(l      ,g     ){

@@ -1,6 +1,6 @@
-import {seamNumber,identifyCaller} from './deductions.js?v=26'
-import {cases,range} from './cases.js?v=26'
-import {pigments,rooms,solutions,arrangements,readPainting,decorCounts} from './toiles.js?v=26'
+import {seamNumber,identifyCaller} from './deductions.js?v=27'
+import {cases,range} from './cases.js?v=27'
+import {pigments,rooms,solutions,arrangements,readPainting,decorCounts} from './toiles.js?v=27'
 // Les lettres sont des identifiants de calques, indépendants de l’ordre des pistes.
 export const tracks='abcefghi'
 export const studioStep=9
@@ -69,9 +69,9 @@ export function theatreActs(){
  ['Chaque paire de filtres sert deux fois, sauf Fraise + Miel qui ne sert qu’une fois.','A et D sont identiques, tout comme B et E.','La lampe A utilise un filtre Fraise.'],
  'Le seul mélange sans Ciel doit être en C. Quel autre mélange contient Fraise ?',[],'Les cinq lampes A à E se lisent de gauche à droite.')
  const cloth=job('Les rideaux liés','fold',['1','2','3','4','5'],[1,4],[4,1,1,4,1],[500,210,1.04],'340 0 137 137',
- 'Touche une corde pour faire avancer ses deux pans d’une couleur. La corde 1 agit sur les pans 1 et 2, la dernière sur 5 et 1.',
+ 'Touche une corde pour faire avancer ses deux pans d’une couleur. La corde A tire les pans 1 et 2, la corde B les pans 2 et 3, et ainsi de suite. La corde E tire les pans 5 et 1.',
  ['Cycle du tissu · blanc → Fraise → Miel → blanc.','Le régisseur veut du Miel sur les pans 1 et 4. Les trois autres doivent être Fraise.'],
- 'Pars du blanc. Les pans 2 et 3 finissent identiques et reçoivent tous deux les touches du 2. Il faut donc toucher 1 et 3 autant de fois. Compare ensuite les pans 1 et 4.',[],'Les deux pans latéraux sont 1 et 5. Les trois pans du haut sont 2, 3 et 4.')
+ 'Pars du blanc. Les pans 2 et 3 finissent identiques et reçoivent tous deux les tractions de la corde B. Il faut donc tirer les cordes A et C autant de fois. Compare ensuite les pans 1 et 4.',[],'Les deux pans latéraux sont 1 et 5. Les trois pans du haut sont 2, 3 et 4.')
  const offset=lamps.target.filter(x=>x===6).length
  const stars=job('Le reflet des coulisses','stars',serial(5),[1,2,3,4,5],range(5).map(k=>masks.target[(4-k+offset)%5]),[553,493,2.65],'425 512 125 125',
  'Décale le reflet avec les flèches. Peins ensuite chaque étoile de la couleur qui porte son numéro sous le miroir.',
@@ -112,8 +112,8 @@ export function museumActs(){
  ['Le ciel vient du cœur et le soleil de l’étoile.','Le pic gauche vient de la lune. La colline au premier plan vient du losange.'],
  'Sur un cercle de six pigments, la teinte opposée se trouve à trois pas.',[1])
  const roses=job('Le cadre tournant','turn',['Haut gauche','Haut droit','Bas droit','Bas gauche'],disc,[3,0,1,2].map(i=>advance(rope.target[i],1)),[500,590,2.24],'308 433 92 92',
- 'Les points numérotés reprennent les couleurs des poteaux. Touche la flèche du cadre pour les tourner de 90° vers la droite.',
- ['Pour chaque coin, avance ensuite sa couleur d’un pas sur la roue.','Peins les quatre roses avec les nouvelles teintes.'],
+ 'Les points numérotés reprennent les couleurs des poteaux. Fais les deux gestes dans l’ordre.',
+ ['1 · Touche une seule fois la flèche au centre du cadre. Les points tournent d’un quart de tour.','2 · Pour chaque coin, avance la couleur du point d’un pas sur la roue. Peins la rose avec cette nouvelle teinte.'],
  'La boule 1 arrive en haut à droite. Celle qui était en bas à gauche passe en haut à gauche.',[3])
  const portrait=job('Les quatre esquisses','portrait',['Fond','Cheveux','Visage','Vêtement'],disc,portraitSolutions(),[765,592,3.8],'670 477 210 240',
  'Retrouve les quatre teintes du portrait grâce aux essais du peintre.',
@@ -144,14 +144,14 @@ export function hotelActs(){
  'Peins en Ciel les voix qui disent vrai et en Fraise celles qui mentent. Deux voix du même camp ont la même couleur.',
  ['A · C et E sont du même camp.','B · C dit vrai.','C · A et B sont du même camp.','D · B et F sont de camps opposés.','E · C et D sont du même camp.','F · A dit vrai.'],
  'B affirme que C dit vrai. Les deux sont donc du même camp. Que dit alors la phrase de C sur A, que B et C mentent ou non ?',[],'À gauche A, B, C de haut en bas. À droite D, E, F.')
- const vista=job('La fenêtre givrée','landscape',['Ciel','Disque','Montagne','Neige','Colline'],[1,2,3,4],chooseOne([1,4,3,2,2],p=>p.slice(1).every(v=>v!==p[0])&&p[2]!==p[3]&&p[2]!==p[4]&&p[1]!==1&&p[1]!==2&&p[2]!==4&&p[4]!==4&&p[2]!==1),[254,158,2.1],'25 28 421 421',
- 'Peins le paysage derrière les sapins. Deux zones qui partagent un bord ont des couleurs différentes.',
- ['Emploie deux fois Ciel et une fois chacune des autres couleurs.','Le disque ne reçoit ni Fraise ni Ciel.','Ni la montagne ni la colline ne sont Miel. La montagne n’est pas Fraise.','Le ciel touche les quatre autres zones. La montagne touche aussi la neige et la colline.'],
- 'Le ciel ne peut pas porter la teinte répétée. La montagne non plus, car seule la petite forme du disque ne la touche pas et celle-ci exclut Ciel.',[],'La neige est sur la pointe du sommet de gauche. La colline est derrière les sapins.')
+ const vista=job('La fenêtre givrée','landscape',['Fond','Disque','Montagne','Neige','Colline'],[1,2,3,4],chooseOne([1,4,3,2,2],p=>p.slice(1).every(v=>v!==p[0])&&p[2]!==p[3]&&p[2]!==p[4]&&p[1]!==1&&p[1]!==2&&p[2]!==4&&p[4]!==4&&p[2]!==1),[254,158,2.1],'25 28 421 421',
+ 'Peins les cinq zones numérotées. Deux zones qui se touchent ont des couleurs différentes.',
+ ['Utilise Ciel sur deux zones, et les trois autres couleurs une fois chacune.','Le disque ne reçoit ni Fraise ni Ciel.','Ni la montagne ni la colline ne sont Miel. La montagne n’est pas Fraise.','Le fond (1) touche les quatre autres zones. La montagne (3) touche aussi la neige (4) et la colline (5).'],
+ 'Le fond ne peut pas porter la teinte répétée. La montagne non plus, car seule la petite forme du disque ne la touche pas et celle-ci exclut Ciel.',[],'1 Fond, 2 Disque, 3 Montagne, 4 Neige sur le sommet de gauche, 5 Colline derrière les sapins.')
  const scramble=tickRoute(clock.target).path.map((k,i)=>advance(clock.target[k],phone.target[i]===2?0:3))
- const cat=job('Le messager de nuit','messenger',['Queue','Tête','Corps','Médaille','Patte gauche','Patte droite'],disc,scramble,[833,708,2.84],'702 580 286 286',
+ const cat=job('Le messager de nuit','messenger',['Queue','Tête','Corps','Médaille','Patte à gauche','Patte à droite'],disc,scramble,[833,708,2.84],'702 580 286 286',
  'Pour chaque empreinte, copie la couleur de l’heure si la voix dit vrai. Si elle ment, peins la couleur opposée.',
- ['Une voix Ciel dit vrai, une voix Fraise ment.','Les pattes sont vues de face.'],
+ ['Une voix Ciel dit vrai, une voix Fraise ment.','La gauche et la droite sont celles de l’image.'],
  'Le premier arrêt est midi. A dit vrai, la queue reproduit donc la teinte de midi. Le deuxième arrêt se lit avec B, quelle que soit sa position sur le cadran.',[3,4])
  const seal=job('L’enseigne secrète','seal',['Étoile gauche','Plaque','Étoile droite'],[1,2,3,4],[bags.target[keys.target.indexOf(7)],cat.target[5],vista.target[phone.target.filter(x=>x===1).length-1]],[500,364,1.18],'130 295 112 112',
  'Touche un onglet pour consulter les indices, puis peins la partie correspondante de l’enseigne.',
@@ -165,7 +165,7 @@ export function hotelActs(){
  return [keys,bags,final,clock,phone,vista,seal,cat]
 }
 export const chapters=[theatreActs(),museumActs(),hotelActs()]
-export const finales=['Le masque D de Basile et celui de Victor partagent la lumière Lilas. La peinture de la banquette confirme le témoignage du premier rang.','La lune et la fleur signent le vol. Leurs vases donnent Sauge puis Ciel, la marque de Maïa. La restauratrice avait caché sa preuve dans le cadre.','Seul Sam réunit les trois preuves. Son appel B est Fraise, sa valise Sauge est froide et sa clé Brique échappe au Miel. Le registre était caché dans sa valise.']
+export const finales=['Basile et Victor étaient les seuls sous la lumière Lilas. Le pianiste se tenait donc auprès de Victor au dernier salut.','La lune et la fleur signent le vol. Leurs vases donnent Sauge puis Ciel, la marque de Maïa. La restauratrice avait caché sa preuve dans le cadre.','Seul Sam réunit les trois preuves. Son appel B est Fraise, sa valise Sauge est froide et sa clé Brique échappe au Miel. Le registre était caché dans sa valise.']
 export const freeIds=(j       )=>range(decorCounts[j]).filter(k=>!Object.values(paintedObjects[j]).flat().includes(k)&&!(j===1&&[76,77,78].includes(k)))
 export const levelSize=(j       )=>freeIds(j).length+chapters[j].reduce((s,t)=>s+t.keys.length,0)
 export function startCanvas(j       ){
